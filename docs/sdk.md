@@ -22,6 +22,7 @@
 * [`std::collections::ArrayPush` (array_push, array_add, array_put)](#std__collections__ArrayPush)
 * [`std::collections::ArrayRemove` (array_remove)](#std__collections__ArrayRemove)
 * [`std::collections::ArraySet` (array_set)](#std__collections__ArraySet)
+* [`std::collections::ArraySort` (array_sort)](#std__collections__ArraySort)
 * [`std::collections::IsArray` (is_array)](#std__collections__IsArray)
 * [`std::collections::IsMap` (is_map)](#std__collections__IsMap)
 * [`std::collections::IsSet` (is_set)](#std__collections__IsSet)
@@ -164,6 +165,7 @@
 * [`std::string::LastIndexOf` (last_indexof)](#std__string__LastIndexOf)
 * [`std::string::Length` (length, strlen)](#std__string__Length)
 * [`std::string::Lowercase` (lowercase)](#std__string__Lowercase)
+* [`std::string::Printf` (printf)](#std__string__Printf)
 * [`std::string::Replace` (replace)](#std__string__Replace)
 * [`std::string::SnakeCase` (snakecase)](#std__string__SnakeCase)
 * [`std::string::Split` (split)](#std__string__Split)
@@ -1076,6 +1078,36 @@ assert_eq ${element} new
 
 ### Aliases:
 array_set
+
+<a name="std__collections__ArraySort"></a>
+## `std::collections::ArraySort`
+```sh
+var = array_sort [--numeric] [--desc] handle
+```
+
+Sorts an existing array in place. By default values are compared as text;
+with --numeric they are compared as numbers. With --desc the order is reversed.
+
+### Parameters
+
+The array handle, optionally preceded by --numeric and/or --desc flags.
+
+### Return Value
+
+True if the array was sorted.
+
+### Examples
+
+```sh
+handle = array 3 1 10 2
+array_sort --numeric ${handle}
+first_element = array_get ${handle} 0
+assert_eq ${first_element} 1
+```
+
+
+### Aliases:
+array_sort
 
 <a name="std__collections__IsArray"></a>
 ## `std::collections::IsArray`
@@ -5283,7 +5315,7 @@ ftp_put_in_memory
 <a name="std__process__Execute"></a>
 ## `std::process::Execute`
 ```sh
-exec [--fail-on-error|--get-exit-code] [--input value] command [args]*
+exec [--fail-on-error|--get-exit-code] [--print-stdout] [--print-stderr] [--input value] command [args]*
 
 output = exec command [args]*
 stdout = set ${output.stdout}
@@ -5307,7 +5339,9 @@ If an output variable is set and the --get-exit-code flag is provided, the outpu
 
 ### Parameters
 
-* --fail-on-error - If no output variable is provided, it will cause an error in case the executed process exits with an error exit code.
+* --fail-on-error - It will cause an error in case the executed process exits with an error exit code (output variables are still populated).
+* --print-stdout - Stream stdout to the parent process even when an output variable captures it (captured stdout will be empty).
+* --print-stderr - Stream stderr to the parent process even when an output variable captures stdout (captured stderr will be empty).
 * --get-exit-code - If an output variable is provided, it will contain the exit code.
 * --input - Optional content to be sent to the child process input stream.
 * The command to execute and its arguments.
@@ -6262,6 +6296,35 @@ assert_eq ${string} "hello world"
 
 ### Aliases:
 lowercase
+
+<a name="std__string__Printf"></a>
+## `std::string::Printf`
+```sh
+var = printf format [args]*
+```
+
+Formats text using printf style placeholders and returns the result.
+Supported placeholders: %s (string), %d/%i (integer), %f (float, optional
+precision such as %.2f) and %% (literal percent).
+
+### Parameters
+
+The format string followed by the values to insert.
+
+### Return Value
+
+The formatted text.
+
+### Examples
+
+```sh
+text = printf "name=%s age=%d score=%.1f" duck 5 9.26
+assert_eq ${text} "name=duck age=5 score=9.3"
+```
+
+
+### Aliases:
+printf
 
 <a name="std__string__Replace"></a>
 ## `std::string::Replace`

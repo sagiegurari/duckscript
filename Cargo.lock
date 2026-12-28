@@ -286,14 +286,14 @@ dependencies = [
 
 [[package]]
 name = "duckscript"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "fsio",
 ]
 
 [[package]]
 name = "duckscript_cli"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "duckscript",
  "duckscriptsdk",
@@ -301,7 +301,7 @@ dependencies = [
 
 [[package]]
 name = "duckscriptsdk"
-version = "0.12.0"
+version = "0.13.0"
 dependencies = [
  "attohttpc",
  "base64",
