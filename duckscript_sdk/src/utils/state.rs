@@ -1,7 +1,7 @@
 use crate::utils::pckg;
 use duckscript::types::runtime::StateValue;
 use rand::distr::Alphanumeric;
-use rand::{rng, Rng};
+use rand::{rng, RngExt};
 use std::collections::{HashMap, HashSet};
 use std::iter;
 

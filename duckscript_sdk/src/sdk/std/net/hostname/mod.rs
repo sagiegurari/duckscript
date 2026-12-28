@@ -28,7 +28,7 @@ impl Command for CommandImpl {
     }
 
     fn run(&self, _context: CommandInvocationContext) -> CommandResult {
-        match whoami::fallible::hostname() {
+        match whoami::hostname() {
             Ok(hostname) => CommandResult::Continue(Some(hostname)),
             Err(error) => CommandResult::Error(error.to_string()),
         }

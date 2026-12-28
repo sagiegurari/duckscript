@@ -1,7 +1,7 @@
 use crate::utils::pckg;
 use duckscript::types::command::{Command, CommandInvocationContext, CommandResult};
 use rand::distr::Alphanumeric;
-use rand::{rng, Rng};
+use rand::{rng, RngExt};
 use std::iter;
 
 #[cfg(test)]

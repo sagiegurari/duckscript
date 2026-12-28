@@ -28,7 +28,10 @@ impl Command for CommandImpl {
     }
 
     fn run(&self, _context: CommandInvocationContext) -> CommandResult {
-        CommandResult::Continue(Some(whoami::username()))
+        match whoami::username() {
+            Ok(username) => CommandResult::Continue(Some(username)),
+            Err(error) => CommandResult::Error(error.to_string()),
+        }
     }
 }
 

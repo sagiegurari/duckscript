@@ -57,7 +57,13 @@ impl Command for CommandImpl {
         };
 
         for file in zip.file_names() {
-            let file_path = target_dir.join(file);
+            let file = match file {
+                Ok(file) => file,
+                Err(err) => {
+                    return CommandResult::Error(format!("Couldn't read ZIP file entry: {}", err))
+                }
+            };
+            let file_path = target_dir.join(file.as_ref());
             if file_path.exists() && file_path.is_file() {
                 return CommandResult::Error(format!(
                     "File already exists: {}",
