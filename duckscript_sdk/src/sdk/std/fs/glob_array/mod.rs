@@ -61,7 +61,10 @@ pub(crate) fn create(package: &str) -> Box<dyn Command> {
 
 fn glob_paths(pattern_text: &str) -> Result<Vec<PathBuf>, String> {
     let pattern = Pattern::new(pattern_text).map_err(|error| error.to_string())?;
-    let options = MatchOptions::new();
+    let mut options = MatchOptions::new();
+    // * must not cross path separators (only ** is recursive), matching
+    // the glob crate iteration behavior glob_array had before #281
+    options.require_literal_separator = true;
 
     // longest leading path without magic characters is the walk root;
     // symlinks are not followed, so cyclic links cannot recurse forever (#281)
@@ -78,9 +81,12 @@ fn glob_paths(pattern_text: &str) -> Result<Vec<PathBuf>, String> {
     }
 
     let mut results = vec![];
+    if !root.exists() {
+        return Ok(results);
+    }
     if root.is_file() || root.is_dir() && !pattern_text.contains(['*', '?', '[']) {
         if pattern.matches_path_with(&root, options) {
-            results.push(root);
+            results.push(strip_current_dir(root));
         }
         return Ok(results);
     }
@@ -92,15 +98,17 @@ fn glob_paths(pattern_text: &str) -> Result<Vec<PathBuf>, String> {
             continue;
         }
         if pattern.matches_path_with(&path, options) {
-            // match the old glob crate output, which dropped the leading ./
-            results.push(
-                path.strip_prefix(".")
-                    .map(|stripped| stripped.to_path_buf())
-                    .unwrap_or(path),
-            );
+            results.push(strip_current_dir(path));
         }
     }
 
     results.sort();
     Ok(results)
+}
+
+fn strip_current_dir(path: PathBuf) -> PathBuf {
+    // match the old glob crate output, which dropped the leading ./
+    path.strip_prefix(".")
+        .map(|stripped| stripped.to_path_buf())
+        .unwrap_or(path)
 }
