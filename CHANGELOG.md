@@ -1,5 +1,9 @@
 ## CHANGELOG
 
+### v0.12.0 (2026-12-28)
+
+* Maintenance - Upgrade dependencies
+
 ### v0.11.1 (2024-10-16)
 
 * Fix: echo command does not print spaces between words #454

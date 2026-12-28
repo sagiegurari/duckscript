@@ -23,4 +23,4 @@ include = [
 ]
 
 [dependencies]
-fsio = "^0.4"
+fsio = "^0.4.2"

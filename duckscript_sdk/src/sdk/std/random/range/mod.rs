@@ -1,6 +1,6 @@
 use crate::utils::pckg;
 use duckscript::types::command::{Command, CommandInvocationContext, CommandResult};
-use rand::{rng, Rng};
+use rand::{rng, RngExt};
 
 #[cfg(test)]
 #[path = "./mod_test.rs"]
