@@ -156,10 +156,8 @@ fn find_commands_nested_valid() {
             instruction_type: InstructionType::Script(script_instruction),
         },
     );
-    let mut index = 2;
-    for instruction in nested_instructions {
-        instructions.insert(index, instruction);
-        index = index + 1;
+    for (offset, instruction) in nested_instructions.into_iter().enumerate() {
+        instructions.insert(2 + offset, instruction);
     }
 
     let result = find_commands(

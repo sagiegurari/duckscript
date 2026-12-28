@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn exec_valid() {
     let (stdout, stderr, code) = exec(
-        &vec![
+        &[
             "badcommand".to_string(),
             "echo".to_string(),
             "hello".to_string(),
@@ -23,7 +23,7 @@ fn exec_valid() {
 #[test]
 fn exec_error() {
     let result = exec(
-        &vec![
+        &[
             "badcommand".to_string(),
             "echo".to_string(),
             "hello".to_string(),
@@ -41,7 +41,7 @@ fn exec_error() {
 #[cfg(target_os = "linux")]
 fn exec_with_input() {
     let (stdout, stderr, code) = exec(
-        &vec!["cat".to_string()],
+        &["cat".to_string()],
         false,
         ExecInput::Text("1 2 3".to_string()),
         0,

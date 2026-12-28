@@ -39,8 +39,8 @@ fn add_color(
 ) -> ColoredString {
     match color_option {
         Some(color) => {
-            if color.starts_with("rgb_") {
-                let split = color[4..].split("_");
+            if let Some(stripped) = color.strip_prefix("rgb_") {
+                let split = stripped.split("_");
                 let rgb_values = split.collect::<Vec<&str>>();
 
                 if rgb_values.len() == 3 {
@@ -140,10 +140,10 @@ pub(crate) fn run_print(env: &mut Env, arguments: &Vec<String>) -> CommandResult
     let mut styles = vec![];
     let mut text_color = None;
     let mut background_color = None;
-    let mut index = 0;
+    let mut index: usize = 0;
     let mut looking_for = LookingFor::Flag;
     for argument in arguments {
-        index = index + 1;
+        index += 1;
 
         match looking_for {
             LookingFor::Flag => match argument.as_str() {
@@ -166,15 +166,13 @@ pub(crate) fn run_print(env: &mut Env, arguments: &Vec<String>) -> CommandResult
             }
         }
     }
-    if index > 0 {
-        index = index - 1;
-    }
+    index = index.saturating_sub(1);
 
     // generate whole string
     let mut string = String::new();
     let mut count = 0;
     for argument in &arguments[index..] {
-        count = count + 1;
+        count += 1;
         string.push_str(argument);
         string.push(' ');
     }

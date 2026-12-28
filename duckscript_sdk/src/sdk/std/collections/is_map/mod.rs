@@ -38,11 +38,8 @@ impl Command for CommandImpl {
             let key = &context.arguments[0];
 
             match state.get(key) {
-                Some(state_value) => match state_value {
-                    StateValue::SubState(_) => CommandResult::Continue(Some("true".to_string())),
-                    _ => CommandResult::Continue(Some("false".to_string())),
-                },
-                None => CommandResult::Continue(Some("false".to_string())),
+                Some(StateValue::SubState(_)) => CommandResult::Continue(Some("true".to_string())),
+                _ => CommandResult::Continue(Some("false".to_string())),
             }
         }
     }

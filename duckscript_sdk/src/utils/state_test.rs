@@ -23,7 +23,7 @@ fn ensure_sub_state_empty() {
     let mut state = HashMap::new();
     ensure_sub_state("test", &mut state);
 
-    assert!(state.get("test").is_some());
+    assert!(state.contains_key("test"));
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn ensure_list_empty() {
     let mut state = HashMap::new();
     ensure_list("test", &mut state);
 
-    assert!(state.get("test").is_some());
+    assert!(state.contains_key("test"));
 }
 
 #[test]
@@ -83,8 +83,7 @@ fn ensure_list_diff_type() {
 
 #[test]
 fn ensure_list_same_type() {
-    let mut list = vec![];
-    list.push(StateValue::Number(1));
+    let list = vec![StateValue::Number(1)];
     let mut state = HashMap::new();
     state.insert("test".to_string(), StateValue::List(list));
     ensure_list("test", &mut state);

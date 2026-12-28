@@ -41,7 +41,7 @@ impl Command for CommandImpl {
                 }
                 Err(_) => {
                     return CommandResult::Error(
-                        format!("Invalid length provided: {}", &context.arguments[0]).to_string(),
+                        format!("Invalid length provided: {}", context.arguments[0]).to_string(),
                     )
                 }
             }

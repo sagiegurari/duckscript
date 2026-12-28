@@ -121,3 +121,10 @@ fn get_dir_size() {
 
     assert!(size.is_err());
 }
+
+#[test]
+fn read_text_file_strips_bom() {
+    let path = "./target/_duckscript/temp/test/bom.txt";
+    write_text_file(path, "\u{feff}hello").unwrap();
+    assert_eq!(read_text_file(path).unwrap(), "hello");
+}

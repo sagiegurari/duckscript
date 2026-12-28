@@ -20,3 +20,12 @@ fn run_operation() {
         CommandValidation::Match("out".to_string(), "36".to_string()),
     );
 }
+
+#[test]
+fn run_comparison() {
+    test::run_script_and_validate(
+        vec![create("")],
+        "out = calc 1 + 2 > 2",
+        CommandValidation::Match("out".to_string(), "true".to_string()),
+    );
+}

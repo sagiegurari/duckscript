@@ -35,7 +35,10 @@ impl Command for CommandImpl {
 
             match evalexpr::eval_number(&operation) {
                 Ok(value) => CommandResult::Continue(Some(value.to_string())),
-                Err(error) => CommandResult::Error(error.to_string()),
+                Err(_) => match evalexpr::eval_boolean(&operation) {
+                    Ok(value) => CommandResult::Continue(Some(value.to_string())),
+                    Err(error) => CommandResult::Error(error.to_string()),
+                },
             }
         }
     }

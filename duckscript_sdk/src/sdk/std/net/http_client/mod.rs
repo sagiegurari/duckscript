@@ -158,7 +158,7 @@ impl Command for CommandImpl {
 
             let url_lowercase = url.to_lowercase();
             if !url_lowercase.starts_with("http://") && !url_lowercase.starts_with("https://") {
-                CommandResult::Error(format!("Invalid URL: {} provided.", &url).to_string())
+                CommandResult::Error(format!("Invalid URL: {} provided.", url).to_string())
             } else {
                 match parse_options(&context.arguments[0..len].to_vec()) {
                     Ok(options) => do_request(url, options),

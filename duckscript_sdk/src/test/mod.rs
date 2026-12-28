@@ -133,11 +133,11 @@ impl Command for OnErrorCommand {
     }
 
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
-        println!("on error: {:#?}", &context.arguments);
+        println!("on error: {:#?}", context.arguments);
 
         let mut index = 0;
         for argument in context.arguments {
-            index = index + 1;
+            index += 1;
             context
                 .variables
                 .insert(index.to_string(), argument.clone());
@@ -163,7 +163,7 @@ pub(crate) enum CommandValidation {
 }
 
 pub(crate) fn test_common_command_functions(command: Box<dyn Command>) {
-    assert!(command.name().len() > 0);
+    assert!(!command.name().is_empty());
     command.help();
     command.aliases();
 }
@@ -196,19 +196,10 @@ pub(crate) fn run_script_and_error(
     match result {
         Ok(context) => {
             if !output_variable.is_empty() {
-                assert_eq!(
-                    context.variables.get(&output_variable.to_string()).unwrap(),
-                    "false"
-                );
+                assert_eq!(context.variables.get(output_variable).unwrap(), "false");
             }
 
-            assert_eq!(
-                context
-                    .variables
-                    .get(&"on_error_invoked".to_string())
-                    .unwrap(),
-                "true"
-            );
+            assert_eq!(context.variables.get("on_error_invoked").unwrap(), "true");
 
             context
         }
@@ -224,10 +215,7 @@ pub(crate) fn run_script_and_validate(
     let result = run_command(commands, script);
     match result {
         Ok(context) => {
-            assert!(context
-                .variables
-                .get(&"on_error_invoked".to_string())
-                .is_none());
+            assert!(!context.variables.contains_key("on_error_invoked"));
 
             match validation {
                 CommandValidation::None => assert!(context.variables.is_empty()),
@@ -242,8 +230,8 @@ pub(crate) fn run_script_and_validate(
                     assert!(
                         var_value.contains(&value),
                         "The value: {} is not contained in: {}",
-                        &value,
-                        &var_value
+                        value,
+                        var_value
                     )
                 }
                 CommandValidation::Any(key, values) => {
@@ -251,10 +239,10 @@ pub(crate) fn run_script_and_validate(
 
                     let var_value = context.variables.get(&key).unwrap();
                     assert!(
-                        values.contains(&var_value),
+                        values.contains(var_value),
                         "The value: {} is not contained in: {:#?}",
-                        &var_value,
-                        &values
+                        var_value,
+                        values
                     )
                 }
                 CommandValidation::PositiveNumber(key) => {

@@ -32,7 +32,7 @@ impl Command for CommandImpl {
         match env::current_dir() {
             Ok(directory_path) => {
                 let directory = directory_path.display();
-                match writeln!(context.env.out, "{}", &directory) {
+                match writeln!(context.env.out, "{}", directory) {
                     Ok(_) => CommandResult::Continue(Some(directory.to_string())),
                     Err(error) => CommandResult::Error(error.to_string()),
                 }

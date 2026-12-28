@@ -30,10 +30,11 @@ impl Command for CommandImpl {
         let output = if context.arguments.is_empty() {
             None
         } else {
-            match context.variables.get(&context.arguments[0]) {
-                Some(ref value) => Some(value.to_string()),
-                None => None,
-            }
+            context
+                .variables
+                .get(&context.arguments[0])
+                .as_ref()
+                .map(|value| value.to_string())
         };
 
         CommandResult::Continue(output)

@@ -60,25 +60,20 @@ impl Command for CommandImpl {
 
                         let mut test_names = vec![];
                         for instruction in instructions {
-                            match instruction.instruction_type {
-                                InstructionType::Script(ref script_instruction) => {
-                                    match (
-                                        script_instruction.command.as_ref(),
-                                        script_instruction.arguments.as_ref(),
-                                    ) {
-                                        (Some(current_command), Some(current_arguments)) => {
-                                            if !current_arguments.is_empty()
-                                                && command_names.contains(&current_command)
-                                            {
-                                                if current_arguments[0].starts_with("test_") {
-                                                    test_names.push(current_arguments[0].clone());
-                                                }
-                                            }
-                                        }
-                                        _ => (),
-                                    };
-                                }
-                                _ => (),
+                            if let InstructionType::Script(ref script_instruction) =
+                                instruction.instruction_type
+                            {
+                                if let (Some(current_command), Some(current_arguments)) = (
+                                    script_instruction.command.as_ref(),
+                                    script_instruction.arguments.as_ref(),
+                                ) {
+                                    if !current_arguments.is_empty()
+                                        && command_names.contains(current_command)
+                                        && current_arguments[0].starts_with("test_")
+                                    {
+                                        test_names.push(current_arguments[0].clone());
+                                    }
+                                };
                             };
                         }
 
@@ -96,15 +91,14 @@ impl Command for CommandImpl {
                                         writeln!(
                                             context.env.out,
                                             "test: [{}][{}] ... failed",
-                                            &file, &test_name
+                                            file, test_name
                                         )
                                         .unwrap();
 
                                         return CommandResult::Crash(
                                             format!(
                                                 "Error while running test: {}\n{}",
-                                                &test_name,
-                                                &error.to_string()
+                                                test_name, error
                                             )
                                             .to_string(),
                                         );
@@ -112,7 +106,7 @@ impl Command for CommandImpl {
                                     _ => writeln!(
                                         context.env.out,
                                         "test: [{}][{}] ... ok",
-                                        &file, &test_name
+                                        file, test_name
                                     )
                                     .unwrap(),
                                 }
@@ -128,8 +122,7 @@ impl Command for CommandImpl {
                 Err(error) => CommandResult::Crash(
                     format!(
                         "Error while parsing file: {}\n{}",
-                        &context.arguments[0],
-                        &error.to_string()
+                        context.arguments[0], error
                     )
                     .to_string(),
                 ),

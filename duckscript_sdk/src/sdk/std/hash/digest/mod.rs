@@ -74,9 +74,8 @@ fn parse_options(arguments: &Vec<String>) -> Result<Options, String> {
 fn bytes_to_hex(bytes: &[u8]) -> Result<String, String> {
     let mut hex_string = String::with_capacity(2 * bytes.len());
     for byte in bytes {
-        match write!(hex_string, "{:02X}", byte) {
-            Err(error) => return Err(error.to_string()),
-            _ => (),
+        if let Err(error) = write!(hex_string, "{:02X}", byte) {
+            return Err(error.to_string());
         }
     }
 
@@ -150,17 +149,10 @@ impl Command for CommandImpl {
             CommandResult::Error("No input provided.".to_string())
         } else {
             match parse_options(&context.arguments) {
-                Ok(options) => {
-                    if options.algorithm.is_none() {
-                        CommandResult::Error("No algorithm defined".to_string())
-                    } else if options.file.is_none() && options.string.is_none() {
-                        CommandResult::Error("No input to hash provided".to_string())
-                    } else {
-                        let algorithm = options.algorithm.unwrap();
-
-                        if options.file.is_some() {
-                            let file = &options.file.unwrap();
-
+                Ok(options) => match options.algorithm {
+                    None => CommandResult::Error("No algorithm defined".to_string()),
+                    Some(algorithm) => {
+                        if let Some(file) = &options.file {
                             let result = match algorithm {
                                 Algorithm::SHA256 => hash_file::<Sha256>(file),
                                 Algorithm::SHA512 => hash_file::<Sha512>(file),
@@ -169,14 +161,16 @@ impl Command for CommandImpl {
                                 Ok(value) => CommandResult::Continue(Some(value)),
                                 Err(error) => CommandResult::Error(error),
                             }
-                        } else {
-                            match hash_string(algorithm, &options.string.unwrap()) {
+                        } else if let Some(string) = &options.string {
+                            match hash_string(algorithm, string) {
                                 Ok(value) => CommandResult::Continue(Some(value)),
                                 Err(error) => CommandResult::Error(error),
                             }
+                        } else {
+                            CommandResult::Error("No input to hash provided".to_string())
                         }
                     }
-                }
+                },
                 Err(error) => CommandResult::Error(error),
             }
         }

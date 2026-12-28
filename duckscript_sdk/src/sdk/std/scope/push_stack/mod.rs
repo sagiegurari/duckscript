@@ -36,7 +36,7 @@ impl Command for CommandImpl {
             &[]
         };
 
-        match scope::push(context.variables, context.state, &copy) {
+        match scope::push(context.variables, context.state, copy) {
             Ok(_) => CommandResult::Continue(Some("true".to_string())),
             Err(error) => CommandResult::Error(error),
         }

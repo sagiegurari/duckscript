@@ -65,7 +65,7 @@ impl Command for CommandImpl {
 result = test_file {} {}
 assert result
 "#,
-                        &file, &test_name
+                        file, test_name
                     );
                     script.push_str(&test_script);
                 }
@@ -76,7 +76,7 @@ assert result
 
             match runner::run_script(&script, runner_context, None) {
                 Err(error) => CommandResult::Crash(
-                    format!("Error while running tests.\n{}", &error.to_string()).to_string(),
+                    format!("Error while running tests.\n{}", error).to_string(),
                 ),
                 _ => CommandResult::Continue(Some("true".to_string())),
             }

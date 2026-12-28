@@ -32,7 +32,7 @@ impl PreProcessInstruction {
 impl InstructionOperations for PreProcessInstruction {
     /// Returns true if this instruction has some actionable command to run
     fn is_actionable(&self) -> bool {
-        return self.command.is_some();
+        self.command.is_some()
     }
 }
 
@@ -59,7 +59,7 @@ impl ScriptInstruction {
 impl InstructionOperations for ScriptInstruction {
     /// Returns true if this instruction has some actionable command to run
     fn is_actionable(&self) -> bool {
-        return self.command.is_some();
+        self.command.is_some()
     }
 }
 

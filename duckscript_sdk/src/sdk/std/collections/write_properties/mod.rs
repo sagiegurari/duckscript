@@ -31,7 +31,7 @@ impl Command for CommandImpl {
     }
 
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
-        if context.arguments.len() < 1 {
+        if context.arguments.is_empty() {
             CommandResult::Error("Missing properties names.".to_string())
         } else {
             let (start_index, prefix) =
@@ -43,17 +43,14 @@ impl Command for CommandImpl {
 
             let mut data = HashMap::new();
             for argument in &context.arguments[start_index..] {
-                match context.variables.get(argument) {
-                    Some(value) => {
-                        let mut key = argument.to_string();
-                        if !prefix.is_empty() {
-                            key.insert(0, '.');
-                            key.insert_str(0, prefix);
-                        }
-
-                        data.insert(key, value.to_string());
+                if let Some(value) = context.variables.get(argument) {
+                    let mut key = argument.to_string();
+                    if !prefix.is_empty() {
+                        key.insert(0, '.');
+                        key.insert_str(0, prefix);
                     }
-                    None => (),
+
+                    data.insert(key, value.to_string());
                 }
             }
 

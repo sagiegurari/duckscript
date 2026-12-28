@@ -67,7 +67,7 @@ impl Command for CommandImpl {
                 set_mode(&context.arguments[1], &context.arguments[0])
             } else {
                 CommandResult::Error(
-                    format!("Path: {} not found.", &context.arguments[1]).to_string(),
+                    format!("Path: {} not found.", context.arguments[1]).to_string(),
                 )
             }
         }

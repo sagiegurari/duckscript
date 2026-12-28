@@ -40,42 +40,55 @@ impl Command for CommandImpl {
             ExecInput::None
         };
         let mut command_start_index = 0;
-        let mut print_output = context.output_variable.is_none();
+        let mut print_stdout = context.output_variable.is_none();
+        let mut print_stderr = context.output_variable.is_none();
         let mut fail_on_error = false;
         let mut exit_code_output = false;
 
-        let mut index = 0;
         let mut looking_for = LookingFor::Flag;
         for argument in &context.arguments {
-            index = index + 1;
-
             match looking_for {
                 LookingFor::Flag => match argument.as_str() {
                     "--fail-on-error" => {
-                        fail_on_error = context.output_variable.is_none();
-                        command_start_index = command_start_index + 1;
+                        fail_on_error = true;
+                        command_start_index += 1;
+                    }
+                    "--print-stdout" => {
+                        print_stdout = true;
+                        command_start_index += 1;
+                    }
+                    "--print-stderr" => {
+                        print_stderr = true;
+                        command_start_index += 1;
                     }
                     "--get-exit-code" => {
                         exit_code_output = true;
-                        print_output = true;
-                        command_start_index = command_start_index + 1;
+                        print_stdout = true;
+                        print_stderr = true;
+                        command_start_index += 1;
                     }
                     "--input" => {
                         looking_for = LookingFor::Input;
-                        command_start_index = command_start_index + 1;
+                        command_start_index += 1;
                     }
                     _ => break,
                 },
                 LookingFor::Input => {
                     input = ExecInput::Text(argument.to_string());
-                    command_start_index = command_start_index + 1;
+                    command_start_index += 1;
 
                     looking_for = LookingFor::Flag;
                 }
             }
         }
 
-        match exec::exec(&context.arguments, print_output, input, command_start_index) {
+        match exec::exec_with_streams(
+            &context.arguments,
+            print_stdout,
+            print_stderr,
+            input,
+            command_start_index,
+        ) {
             Ok((stdout, stderr, exit_code)) => match context.output_variable {
                 Some(name) => {
                     if exit_code_output {
@@ -93,7 +106,14 @@ impl Command for CommandImpl {
                         key.push_str(".code");
                         context.variables.insert(key.clone(), exit_code.to_string());
 
-                        CommandResult::Continue(None)
+                        if fail_on_error && exit_code != 0 {
+                            CommandResult::Error(format!(
+                                "Error while executing command, exit code: {}",
+                                exit_code
+                            ))
+                        } else {
+                            CommandResult::Continue(None)
+                        }
                     }
                 }
                 None => {

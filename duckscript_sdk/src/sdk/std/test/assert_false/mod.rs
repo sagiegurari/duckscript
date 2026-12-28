@@ -35,7 +35,7 @@ impl Command for CommandImpl {
 
             if passed {
                 let error_message = if context.arguments.len() == 1 {
-                    format!("Assert failed, value is true: {}", &context.arguments[0]).to_string()
+                    format!("Assert failed, value is true: {}", context.arguments[0]).to_string()
                 } else {
                     context.arguments[1].clone()
                 };

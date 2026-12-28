@@ -13,6 +13,7 @@ mod kebabcase;
 mod last_indexof;
 mod length;
 mod lowercase;
+mod printf;
 mod replace;
 mod snakecase;
 mod split;
@@ -39,6 +40,7 @@ pub(crate) fn load(commands: &mut Commands, parent: &str) -> Result<(), ScriptEr
     commands.set(bytes_to_string::create(&package))?;
     commands.set(camelcase::create(&package))?;
     commands.set(concat::create(&package)?)?;
+    commands.set(printf::create(&package))?;
     commands.set(contains::create(&package))?;
     commands.set(ends_with::create(&package))?;
     commands.set(equals::create(&package))?;

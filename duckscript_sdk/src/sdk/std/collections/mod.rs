@@ -10,6 +10,7 @@ pub(crate) mod array_pop;
 mod array_push;
 mod array_remove;
 mod array_set;
+mod array_sort;
 mod is_array;
 mod is_map;
 mod is_set;
@@ -61,6 +62,7 @@ pub(crate) fn load(commands: &mut Commands, parent: &str) -> Result<(), ScriptEr
     commands.set(array_pop::create(&package))?;
     commands.set(array_push::create(&package))?;
     commands.set(array_remove::create(&package))?;
+    commands.set(array_sort::create(&package))?;
     commands.set(array_set::create(&package))?;
     commands.set(is_array::create(&package))?;
     commands.set(is_map::create(&package))?;

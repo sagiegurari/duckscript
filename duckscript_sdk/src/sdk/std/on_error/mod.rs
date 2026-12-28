@@ -2,6 +2,10 @@ pub(crate) mod exit_on_error;
 mod get_last_error;
 mod get_last_error_line;
 mod get_last_error_source;
+// The package directory is named after its primary command (`on_error`), matching
+// the other command packages; renaming the inner module would churn the directory
+// layout and test imports (crate::sdk::std::on_error::on_error) for no behaviour change.
+#[allow(clippy::module_inception)]
 mod on_error;
 mod set_error;
 mod trigger_error;

@@ -7,7 +7,9 @@ mod io_test;
 
 pub(crate) fn read_text_file(file: &str) -> Result<String, ScriptError> {
     match fsio::file::read_text_file(file) {
-        Ok(content) => Ok(content),
+        Ok(content) => Ok(content
+            .strip_prefix("\u{feff}")
+            .map_or(content.clone(), |s| s.to_string())),
         Err(error) => Err(ScriptError::ErrorReadingFile(file.to_string(), Some(error))),
     }
 }

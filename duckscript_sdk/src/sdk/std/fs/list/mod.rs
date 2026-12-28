@@ -15,37 +15,28 @@ fn get_string_value(
     attributes: &HashMap<DirEntryAttr, DirEntryValue>,
 ) -> String {
     match attributes.get(&key) {
-        Some(ref entry_value) => match entry_value {
-            DirEntryValue::String(value) => value.to_string(),
-            _ => "".to_string(),
-        },
-        None => "".to_string(),
+        Some(DirEntryValue::String(value)) => value.to_string(),
+        _ => "".to_string(),
     }
 }
 
 fn get_u64_value(key: DirEntryAttr, attributes: &HashMap<DirEntryAttr, DirEntryValue>) -> String {
     match attributes.get(&key) {
-        Some(ref entry_value) => match entry_value {
-            DirEntryValue::U64(value) => value.to_string(),
-            _ => "".to_string(),
-        },
-        None => "".to_string(),
+        Some(DirEntryValue::U64(value)) => value.to_string(),
+        _ => "".to_string(),
     }
 }
 
 fn get_boolean_value(key: DirEntryAttr, attributes: &HashMap<DirEntryAttr, DirEntryValue>) -> bool {
     match attributes.get(&key) {
-        Some(ref entry_value) => match entry_value {
-            DirEntryValue::Boolean(value) => *value,
-            _ => false,
-        },
-        None => false,
+        Some(DirEntryValue::Boolean(value)) => *value,
+        _ => false,
     }
 }
 
 fn print_entry(env: &mut Env, item: &HashMap<DirEntryAttr, DirEntryValue>, extended_details: bool) {
     if extended_details {
-        let directory_flag = if get_boolean_value(DirEntryAttr::IsDir, &item) {
+        let directory_flag = if get_boolean_value(DirEntryAttr::IsDir, item) {
             "<DIR>"
         } else {
             ""
@@ -54,16 +45,16 @@ fn print_entry(env: &mut Env, item: &HashMap<DirEntryAttr, DirEntryValue>, exten
         writeln!(
             env.out,
             "{}\t{}\t{}",
-            get_u64_value(DirEntryAttr::FileSize, &item),
+            get_u64_value(DirEntryAttr::FileSize, item),
             directory_flag,
-            get_string_value(DirEntryAttr::FullName, &item)
+            get_string_value(DirEntryAttr::FullName, item)
         )
         .unwrap();
     } else {
         writeln!(
             env.out,
             "{} ",
-            get_string_value(DirEntryAttr::FullName, &item)
+            get_string_value(DirEntryAttr::FullName, item)
         )
         .unwrap();
     }

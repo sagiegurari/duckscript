@@ -29,7 +29,7 @@ impl Command for CommandImpl {
     }
 
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
-        if context.arguments.len() < 1 {
+        if context.arguments.is_empty() {
             CommandResult::Error("Missing properties text argument.".to_string())
         } else {
             let (prefix, text) =

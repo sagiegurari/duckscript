@@ -109,5 +109,5 @@ fn run_multiple_paths() {
     assert!(!path2.exists());
     assert!(!path3.exists());
 
-    fs::remove_dir_all(&Path::new("./target/_duckscript/rm/multiple_paths")).unwrap();
+    fs::remove_dir_all(Path::new("./target/_duckscript/rm/multiple_paths")).unwrap();
 }

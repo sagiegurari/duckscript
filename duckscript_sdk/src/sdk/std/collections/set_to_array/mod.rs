@@ -51,7 +51,7 @@ impl Command for CommandImpl {
                     _ => CommandResult::Error("Invalid handle provided.".to_string()),
                 },
                 None => CommandResult::Error(
-                    format!("Set for handle: {} not found.", &context.arguments[0]).to_string(),
+                    format!("Set for handle: {} not found.", context.arguments[0]).to_string(),
                 ),
             }
         }

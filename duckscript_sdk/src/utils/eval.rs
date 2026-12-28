@@ -89,7 +89,7 @@ pub(crate) fn eval_with_error(
 
 pub(crate) fn eval_with_instructions(
     arguments: &Vec<String>,
-    instructions: &Vec<Instruction>,
+    instructions: &[Instruction],
     state: &mut HashMap<String, StateValue>,
     variables: &mut HashMap<String, String>,
     commands: &mut Commands,
@@ -100,7 +100,7 @@ pub(crate) fn eval_with_instructions(
     } else {
         match parse(arguments) {
             Ok(instruction) => {
-                let mut all_instructions = instructions.clone();
+                let mut all_instructions = instructions.to_vec();
                 all_instructions.push(instruction);
                 let (flow_result, flow_output) = eval_instructions(
                     &all_instructions,
@@ -148,7 +148,7 @@ pub(crate) fn eval_instructions(
                     commands,
                     variables,
                     state,
-                    &instructions,
+                    instructions,
                     instruction.clone(),
                     line,
                     env,
@@ -184,24 +184,19 @@ pub(crate) fn eval_instructions(
                     CommandResult::Continue(output) => {
                         flow_output = output.clone();
 
-                        match script_instruction.output {
-                            Some(ref output_variable) => {
-                                match output {
-                                    Some(value) => {
-                                        variables.insert(output_variable.to_string(), value)
-                                    }
-                                    None => variables.remove(output_variable),
-                                };
-                            }
-                            None => (),
+                        if let Some(ref output_variable) = script_instruction.output {
+                            match output {
+                                Some(value) => variables.insert(output_variable.to_string(), value),
+                                None => variables.remove(output_variable),
+                            };
                         };
 
-                        line = line + 1;
+                        line += 1;
                     }
                 };
             }
             _ => {
-                line = line + 1;
+                line += 1;
             }
         };
     }

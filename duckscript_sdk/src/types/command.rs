@@ -69,7 +69,7 @@ impl Command for AliasCommand {
 </details>
 
 "#,
-            &self.help, &self.raw_command
+            self.help, self.raw_command
         )
         .to_string()
     }
@@ -91,7 +91,7 @@ impl Command for AliasCommand {
                 let mut index = 0;
                 let mut array = vec![];
                 for argument in context.arguments {
-                    index = index + 1;
+                    index += 1;
                     let mut key = self.scope_name.clone();
                     key.push_str("::argument::");
                     key.push_str(&index.to_string());
@@ -119,14 +119,9 @@ impl Command for AliasCommand {
                 0,
             );
 
-            match handle_option {
-                Some(handle) => {
-                    let handle_state = get_handles_sub_state(context.state);
-                    match handle_state.remove(&handle) {
-                        _ => (),
-                    }
-                }
-                None => (),
+            if let Some(handle) = handle_option {
+                let handle_state = get_handles_sub_state(context.state);
+                handle_state.remove(&handle);
             }
             clear(&self.scope_name, context.variables);
             set_line_context_name(&line_context_name, context.state);

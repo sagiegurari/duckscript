@@ -3,7 +3,8 @@ use crate::utils::state::put_handle;
 use duckscript::types::command::{Command, CommandInvocationContext, CommandResult};
 use duckscript::types::runtime::StateValue;
 use fsio::path::from_path::FromPath;
-use glob::glob;
+use glob::{MatchOptions, Pattern};
+use std::path::{Path, PathBuf};
 
 #[cfg(test)]
 #[path = "./mod_test.rs"]
@@ -35,27 +36,18 @@ impl Command for CommandImpl {
         if context.arguments.is_empty() {
             CommandResult::Error("Glob pattern not provided.".to_string())
         } else {
-            match glob(&context.arguments[0]) {
+            match glob_paths(&context.arguments[0]) {
                 Ok(paths) => {
-                    let mut array = vec![];
-
-                    for entry in paths {
-                        match entry {
-                            Ok(path) => {
-                                let value_string: String = FromPath::from_path(&path);
-                                let state_value = StateValue::String(value_string);
-
-                                array.push(state_value);
-                            }
-                            Err(error) => return CommandResult::Error(error.to_string()),
-                        }
-                    }
+                    let array = paths
+                        .iter()
+                        .map(|path| StateValue::String(FromPath::from_path(path)))
+                        .collect();
 
                     let key = put_handle(context.state, StateValue::List(array));
 
                     CommandResult::Continue(Some(key))
                 }
-                Err(error) => CommandResult::Error(error.to_string()),
+                Err(error) => CommandResult::Error(error),
             }
         }
     }
@@ -65,4 +57,50 @@ pub(crate) fn create(package: &str) -> Box<dyn Command> {
     Box::new(CommandImpl {
         package: package.to_string(),
     })
+}
+
+fn glob_paths(pattern_text: &str) -> Result<Vec<PathBuf>, String> {
+    let pattern = Pattern::new(pattern_text).map_err(|error| error.to_string())?;
+    let options = MatchOptions::new();
+
+    // longest leading path without magic characters is the walk root;
+    // symlinks are not followed, so cyclic links cannot recurse forever (#281)
+    let mut root = PathBuf::new();
+    for component in Path::new(pattern_text).components() {
+        let text = component.as_os_str().to_string_lossy();
+        if text.contains('*') || text.contains('?') || text.contains('[') {
+            break;
+        }
+        root.push(component.as_os_str());
+    }
+    if root.as_os_str().is_empty() {
+        root.push(".");
+    }
+
+    let mut results = vec![];
+    if root.is_file() || root.is_dir() && !pattern_text.contains(['*', '?', '[']) {
+        if pattern.matches_path_with(&root, options) {
+            results.push(root);
+        }
+        return Ok(results);
+    }
+
+    for entry in walkdir::WalkDir::new(&root).follow_links(false) {
+        let entry = entry.map_err(|error| error.to_string())?;
+        let path = entry.path().to_path_buf();
+        if path == root {
+            continue;
+        }
+        if pattern.matches_path_with(&path, options) {
+            // match the old glob crate output, which dropped the leading ./
+            results.push(
+                path.strip_prefix(".")
+                    .map(|stripped| stripped.to_path_buf())
+                    .unwrap_or(path),
+            );
+        }
+    }
+
+    results.sort();
+    Ok(results)
 }

@@ -58,26 +58,24 @@ pub fn repl(mut context: Context) -> Result<Context, ScriptError> {
 
         match stdin().read_line(&mut text) {
             Ok(_) => {
-                match parser::parse_text(&text) {
-                    Ok(mut new_instructions) => {
-                        // get start line
-                        let start = instructions.len();
+                {
+                    let mut new_instructions = parser::parse_text(&text)?;
+                    // get start line
+                    let start = instructions.len();
 
-                        // add new instructions
-                        instructions.append(&mut new_instructions);
-                        let runtime = create_runtime(instructions.clone(), context, None);
+                    // add new instructions
+                    instructions.append(&mut new_instructions);
+                    let runtime = create_runtime(instructions.clone(), context, None);
 
-                        let (updated_context, end_reason) = run_instructions(runtime, start, true)?;
+                    let (updated_context, end_reason) = run_instructions(runtime, start, true)?;
 
-                        context = updated_context;
+                    context = updated_context;
 
-                        match end_reason {
-                            EndReason::ExitCalled => return Ok(context),
-                            EndReason::Crash(error) => println!("{}", &error.to_string()),
-                            _ => (),
-                        };
-                    }
-                    Err(error) => return Err(error),
+                    match end_reason {
+                        EndReason::ExitCalled => return Ok(context),
+                        EndReason::Crash(error) => println!("{}", error),
+                        _ => (),
+                    };
                 }
             }
             Err(error) => {
@@ -106,15 +104,12 @@ fn run(
 fn create_runtime(instructions: Vec<Instruction>, context: Context, env: Option<Env>) -> Runtime {
     let mut runtime = Runtime::new(context, env);
 
-    let mut line = 0;
-    for instruction in &instructions {
+    for (line, instruction) in instructions.iter().enumerate() {
         if let InstructionType::Script(ref value) = &instruction.instruction_type {
             if let Some(ref label) = value.label {
                 runtime.label_to_line.insert(label.to_string(), line);
             };
         };
-
-        line += 1;
     }
 
     runtime.instructions = Some(instructions);
@@ -252,10 +247,10 @@ fn update_output(
     output_variable: Option<String>,
     output: Option<String>,
 ) {
-    if output_variable.is_some() {
+    if let Some(output_variable) = output_variable {
         match output {
-            Some(value) => variables.insert(output_variable.unwrap(), value),
-            None => variables.remove(&output_variable.unwrap()),
+            Some(value) => variables.insert(output_variable, value),
+            None => variables.remove(&output_variable),
         };
     }
 }
@@ -344,7 +339,7 @@ pub fn run_instruction(
                         };
                         command_instance.run(command_args)
                     }
-                    None => CommandResult::Crash(format!("Command: {} not found.", &command)),
+                    None => CommandResult::Crash(format!("Command: {} not found.", command)),
                 },
                 None => CommandResult::Continue(None),
             }
@@ -361,21 +356,18 @@ fn bind_command_arguments(
 ) -> Vec<String> {
     let mut arguments = vec![];
 
-    match instruction.arguments {
-        Some(ref arguments_ref) => {
-            for argument in arguments_ref {
-                match expansion::expand_by_wrapper(&argument, meta_info, variables) {
-                    ExpandedValue::Single(value) => arguments.push(value),
-                    ExpandedValue::Multi(values) => {
-                        for value in values {
-                            arguments.push(value)
-                        }
+    if let Some(ref arguments_ref) = instruction.arguments {
+        for argument in arguments_ref {
+            match expansion::expand_by_wrapper(argument, meta_info, variables) {
+                ExpandedValue::Single(value) => arguments.push(value),
+                ExpandedValue::Multi(values) => {
+                    for value in values {
+                        arguments.push(value)
                     }
-                    ExpandedValue::None => arguments.push("".to_string()),
                 }
+                ExpandedValue::None => arguments.push("".to_string()),
             }
         }
-        None => (),
     };
 
     arguments

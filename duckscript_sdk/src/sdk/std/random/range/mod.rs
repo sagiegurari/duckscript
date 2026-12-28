@@ -51,12 +51,12 @@ impl Command for CommandImpl {
                         }
                     }
                     Err(_) => CommandResult::Error(
-                        format!("Non numeric max value: {} provided.", &context.arguments[1])
+                        format!("Non numeric max value: {} provided.", context.arguments[1])
                             .to_string(),
                     ),
                 },
                 Err(_) => CommandResult::Error(
-                    format!("Non numeric min value: {} provided.", &context.arguments[0])
+                    format!("Non numeric min value: {} provided.", context.arguments[0])
                         .to_string(),
                 ),
             }

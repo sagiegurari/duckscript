@@ -27,7 +27,7 @@ fn create_variables(data: Value, name: &str, variables: &mut HashMap<String, Str
             for item in list {
                 let child_name = format!("{}[{}]", name, index);
                 create_variables(item, &child_name, variables);
-                index = index + 1;
+                index += 1;
             }
             variables.insert(format!("{}.length", name), index.to_string());
 
@@ -123,10 +123,7 @@ impl Command for CommandImpl {
                             } else {
                                 create_variables(data, &name, context.variables);
 
-                                match context.variables.get(&name) {
-                                    Some(value) => Some(value.to_string()),
-                                    None => None,
-                                }
+                                context.variables.get(&name).map(|value| value.to_string())
                             }
                         }
                         None => Some("true".to_string()),
