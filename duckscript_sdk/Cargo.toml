@@ -1,6 +1,6 @@
 [package]
 name = "duckscriptsdk"
-version = "0.11.1"
+version = "0.12.0"
 authors = ["Sagie Gur-Ari <sagiegurari@gmail.com>"]
 description = "The duckscript SDK."
 license = "Apache-2.0"
@@ -29,7 +29,7 @@ attohttpc = { version = "^0.32", default-features = false, features = [
 base64 = "^0.23"
 cfg-if = "^1"
 colored = "^3"
-duckscript = { version = "^0.10.0", path = "../duckscript" }
+duckscript = { version = "^0.10.1", path = "../duckscript" }
 evalexpr = "^14"
 fs_extra = "^1"
 fsio = { version = "^0.4.2", features = ["temp-path"] }
