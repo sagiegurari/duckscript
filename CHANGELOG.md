@@ -1,5 +1,16 @@
 ## CHANGELOG
 
+### v0.13.0 (2026-12-28)
+
+* Enhancement: Add array_sort command #483
+* Enhancement: Add printf command and calc comparisons #439 #31
+* Enhancement: exec per-stream print flags, capture stdout without stderr #535
+* Enhancement: Support nested variable expansion in keys #435
+* Bug Fix: Cap range size to avoid huge allocation abort #514
+* Bug Fix: Strip UTF-8 BOM when reading text files #375
+* Bug Fix: glob_array does not follow symlinks #281
+* Maintenance: Document capturing script output via Env #440, strip release binary #107, fix all clippy warnings
+
 ### v0.12.0 (2026-12-28)
 
 * Maintenance - Upgrade dependencies

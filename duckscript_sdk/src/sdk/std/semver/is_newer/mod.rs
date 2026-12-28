@@ -35,11 +35,7 @@ impl Command for CommandImpl {
             match Version::parse(&context.arguments[0]) {
                 Ok(newer_version) => match Version::parse(&context.arguments[1]) {
                     Ok(older_version) => {
-                        let result = if newer_version > older_version {
-                            true
-                        } else {
-                            false
-                        };
+                        let result = newer_version > older_version;
 
                         CommandResult::Continue(Some(result.to_string()))
                     }

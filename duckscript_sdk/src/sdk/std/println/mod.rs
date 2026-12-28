@@ -32,7 +32,7 @@ impl Command for CommandImpl {
         let result = run_print(context.env, &context.arguments);
 
         if let CommandResult::Continue(ref _value) = result {
-            match writeln!(context.env.out, "") {
+            match writeln!(context.env.out) {
                 Ok(_) => result,
                 Err(error) => CommandResult::Error(error.to_string()),
             }

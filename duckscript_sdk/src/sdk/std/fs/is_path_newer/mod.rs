@@ -41,7 +41,7 @@ impl Command for CommandImpl {
                 Err(error) => return CommandResult::Error(error),
             };
 
-            let result = if newer > older { true } else { false };
+            let result = newer > older;
             CommandResult::Continue(Some(result.to_string()))
         }
     }

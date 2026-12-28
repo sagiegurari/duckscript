@@ -21,16 +21,18 @@ pub struct Env {
     pub halt: Arc<AtomicBool>,
 }
 
-impl Env {
+impl Default for Env {
     /// Creates and returns a new instance.
-    pub fn default() -> Env {
+    fn default() -> Env {
         Env {
             out: Box::new(stdout()),
             err: Box::new(stderr()),
             halt: Arc::new(AtomicBool::new(false)),
         }
     }
+}
 
+impl Env {
     /// Creates and returns a new instance.
     pub fn new(
         out: Option<Box<dyn Write>>,

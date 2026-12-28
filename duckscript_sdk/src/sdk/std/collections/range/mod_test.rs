@@ -98,3 +98,13 @@ fn run_negative() {
         _ => panic!("Invalid handle type."),
     }
 }
+
+#[test]
+fn run_huge_range() {
+    test::run_script_and_error(vec![create("")], "out = range 0 9223372036854775807", "out");
+}
+
+#[test]
+fn run_range_over_limit() {
+    test::run_script_and_error(vec![create("")], "out = range 0 1000001", "out");
+}

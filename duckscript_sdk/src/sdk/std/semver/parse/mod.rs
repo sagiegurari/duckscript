@@ -36,15 +36,15 @@ impl Command for CommandImpl {
                 Ok(version) => match context.output_variable {
                     Some(name) => {
                         context.variables.insert(
-                            format!("{}.major", &name).to_string(),
+                            format!("{}.major", name).to_string(),
                             version.major.to_string(),
                         );
                         context.variables.insert(
-                            format!("{}.minor", &name).to_string(),
+                            format!("{}.minor", name).to_string(),
                             version.minor.to_string(),
                         );
                         context.variables.insert(
-                            format!("{}.patch", &name).to_string(),
+                            format!("{}.patch", name).to_string(),
                             version.patch.to_string(),
                         );
 

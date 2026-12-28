@@ -20,7 +20,7 @@ fn get_output(arguments: &Vec<String>) -> Result<Option<String>, String> {
         } else if argument == "or" {
             looking_for_value = true;
         } else {
-            return Err(format!("Keyword 'or' expected, found: {}", &argument).to_string());
+            return Err(format!("Keyword 'or' expected, found: {}", argument).to_string());
         }
     }
 

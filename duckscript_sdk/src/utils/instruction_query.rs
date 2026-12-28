@@ -12,19 +12,20 @@ pub(crate) struct Positions {
 }
 
 fn get_start(start: Option<usize>) -> usize {
-    match start {
-        Some(value) => value,
-        None => 0,
-    }
+    start.unwrap_or_default()
 }
 
-fn get_end(end: Option<usize>, instructions: &Vec<Instruction>) -> usize {
+fn get_end(end: Option<usize>, instructions: &[Instruction]) -> usize {
     match end {
         Some(value) => min(instructions.len(), value),
         None => instructions.len(),
     }
 }
 
+// Callers are spread across the flow-control commands (forin/function/ifelse/while)
+// plus tests; grouping these search parameters into a struct would churn all of them
+// for no behaviour change, so keep the flat signature.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn find_commands(
     instructions: &Vec<Instruction>,
     start_names: &Vec<String>,
@@ -52,63 +53,57 @@ pub(crate) fn find_commands(
             if line >= skip_to {
                 let instruction = &instructions[line];
 
-                match instruction.instruction_type {
-                    InstructionType::Script(ref script_instruction) => {
-                        match script_instruction.command {
-                            Some(ref command) => {
-                                if start_blocks.contains(command) {
-                                    block_delta = block_delta + 1;
-                                } else if middle_names.contains(command) {
-                                    positions.middle.push(line);
-                                } else if end_blocks.contains(command) && block_delta > 0 {
-                                    block_delta = block_delta - 1;
-                                } else if end_names.contains(command) {
-                                    positions.end = line;
-                                    return Ok(Some(positions));
-                                } else if start_names.contains(command) {
-                                    if allow_recursive {
-                                        match find_commands(
-                                            instructions,
-                                            start_names,
-                                            middle_names,
-                                            end_names,
-                                            Some(line + 1),
-                                            Some(end_index),
-                                            allow_recursive,
-                                            start_blocks,
-                                            end_blocks,
-                                        ) {
-                                            Ok(positions_options) => match positions_options {
-                                                Some(sub_positions) => {
-                                                    skip_to = sub_positions.end + 1;
-                                                    ()
-                                                }
-                                                None => return Err(format!("Unsupported nested structure: {} found but end of structure not found.",command).to_string()),
-                                            },
-                                            Err(error) => return Err(error),
-                                        };
-                                    } else {
-                                        return Err(format!(
-                                            "Unsupported nested structure: {} found.",
-                                            command
-                                        )
-                                        .to_string());
-                                    }
-                                }
+                if let InstructionType::Script(ref script_instruction) =
+                    instruction.instruction_type
+                {
+                    if let Some(ref command) = script_instruction.command {
+                        if start_blocks.contains(command) {
+                            block_delta += 1;
+                        } else if middle_names.contains(command) {
+                            positions.middle.push(line);
+                        } else if end_blocks.contains(command) && block_delta > 0 {
+                            block_delta -= 1;
+                        } else if end_names.contains(command) {
+                            positions.end = line;
+                            return Ok(Some(positions));
+                        } else if start_names.contains(command) {
+                            if allow_recursive {
+                                {
+                                    let positions_options = find_commands(
+                                        instructions,
+                                        start_names,
+                                        middle_names,
+                                        end_names,
+                                        Some(line + 1),
+                                        Some(end_index),
+                                        allow_recursive,
+                                        start_blocks,
+                                        end_blocks,
+                                    )?;
+                                    match positions_options {
+                                    Some(sub_positions) => {
+                                        skip_to = sub_positions.end + 1;
 
-                                ()
+                                    }
+                                    None => return Err(format!("Unsupported nested structure: {} found but end of structure not found.",command).to_string()),
+                                }
+                                };
+                            } else {
+                                return Err(format!(
+                                    "Unsupported nested structure: {} found.",
+                                    command
+                                )
+                                .to_string());
                             }
-                            None => (),
                         }
                     }
-                    _ => (),
                 }
             }
         }
 
         Err(format!(
             "Missing end of structure for start names: {:?} start: {} end: {}",
-            &start_names, start_index, end_index
+            start_names, start_index, end_index
         )
         .to_string())
     }

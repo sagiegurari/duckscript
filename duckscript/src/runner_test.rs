@@ -65,15 +65,16 @@ fn run_no_instructions() {
 
 #[test]
 fn run_empty_instructions() {
-    let mut instructions = vec![];
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Empty,
-    });
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Empty,
-    });
+    let instructions = vec![
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Empty,
+        },
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Empty,
+        },
+    ];
 
     let result = run(instructions, Context::new(), None);
 
@@ -82,15 +83,16 @@ fn run_empty_instructions() {
 
 #[test]
 fn run_pre_processor_instructions() {
-    let mut instructions = vec![];
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::PreProcess(PreProcessInstruction::new()),
-    });
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::PreProcess(PreProcessInstruction::new()),
-    });
+    let instructions = vec![
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::PreProcess(PreProcessInstruction::new()),
+        },
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::PreProcess(PreProcessInstruction::new()),
+        },
+    ];
 
     let result = run(instructions, Context::new(), None);
 
@@ -99,15 +101,16 @@ fn run_pre_processor_instructions() {
 
 #[test]
 fn run_no_command_script_instructions() {
-    let mut instructions = vec![];
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Script(ScriptInstruction::new()),
-    });
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Script(ScriptInstruction::new()),
-    });
+    let instructions = vec![
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Script(ScriptInstruction::new()),
+        },
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Script(ScriptInstruction::new()),
+        },
+    ];
 
     let result = run(instructions, Context::new(), None);
 
@@ -116,19 +119,20 @@ fn run_no_command_script_instructions() {
 
 #[test]
 fn run_all_types_instructions() {
-    let mut instructions = vec![];
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Empty,
-    });
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::PreProcess(PreProcessInstruction::new()),
-    });
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Script(ScriptInstruction::new()),
-    });
+    let instructions = vec![
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Empty,
+        },
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::PreProcess(PreProcessInstruction::new()),
+        },
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Script(ScriptInstruction::new()),
+        },
+    ];
 
     let result = run(instructions, Context::new(), None);
 
@@ -178,12 +182,10 @@ fn run_instructions_unknown_command() {
 
 #[test]
 fn run_instructions_start_bigger_then_script() {
-    let mut instructions = vec![];
-
-    instructions.push(Instruction {
+    let instructions = vec![Instruction {
         meta_info: InstructionMetaInfo::new(),
         instruction_type: InstructionType::Script(ScriptInstruction::new()),
-    });
+    }];
 
     let runtime = create_runtime(instructions, Context::new(), None);
 
@@ -470,16 +472,16 @@ fn run_instructions_crash_result_repl_mode() {
 
 #[test]
 fn run_instructions_continue_result_no_output() {
-    let mut instructions = vec![];
-
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Empty,
-    });
-    instructions.push(Instruction {
-        meta_info: InstructionMetaInfo::new(),
-        instruction_type: InstructionType::Empty,
-    });
+    let instructions = vec![
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Empty,
+        },
+        Instruction {
+            meta_info: InstructionMetaInfo::new(),
+            instruction_type: InstructionType::Empty,
+        },
+    ];
 
     let runtime = create_runtime(instructions, Context::new(), None);
 

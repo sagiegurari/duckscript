@@ -92,7 +92,7 @@ pub(crate) fn validate_and_run_with_connection(
     validate_input: &dyn Fn(&Options) -> Result<(), String>,
     func: &mut dyn FnMut(&Options, &mut FtpStream) -> CommandResult,
 ) -> CommandResult {
-    match parse_common_options(&arguments) {
+    match parse_common_options(arguments) {
         Ok(options) => match validate_input(&options) {
             Ok(_) => run_in_ftp_connection_context(
                 &options,

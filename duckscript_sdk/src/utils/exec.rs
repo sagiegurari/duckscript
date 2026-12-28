@@ -13,12 +13,29 @@ pub(crate) enum ExecInput {
 }
 
 pub(crate) fn exec(
-    arguments: &Vec<String>,
+    arguments: &[String],
     print_output: bool,
     input: ExecInput,
     start_index: usize,
 ) -> Result<(String, String, i32), String> {
-    let child = spawn(arguments, print_output, false, input, start_index)?;
+    exec_with_streams(arguments, print_output, print_output, input, start_index)
+}
+
+pub(crate) fn exec_with_streams(
+    arguments: &[String],
+    print_stdout: bool,
+    print_stderr: bool,
+    input: ExecInput,
+    start_index: usize,
+) -> Result<(String, String, i32), String> {
+    let child = spawn_with_streams(
+        arguments,
+        print_stdout,
+        print_stderr,
+        false,
+        input,
+        start_index,
+    )?;
 
     match child.wait_with_output() {
         Ok(ref output) => {
@@ -29,7 +46,7 @@ pub(crate) fn exec(
                 None => {
                     return Err(format!(
                         "Unable to extract exit code for command: {}",
-                        &arguments[0]
+                        arguments[0]
                     )
                     .to_string());
                 }
@@ -42,15 +59,34 @@ pub(crate) fn exec(
 }
 
 pub(crate) fn spawn(
-    arguments: &Vec<String>,
+    arguments: &[String],
     print_output: bool,
+    output_blocking: bool,
+    input: ExecInput,
+    start_index: usize,
+) -> Result<Child, String> {
+    spawn_with_streams(
+        arguments,
+        print_output,
+        print_output,
+        output_blocking,
+        input,
+        start_index,
+    )
+}
+
+pub(crate) fn spawn_with_streams(
+    arguments: &[String],
+    print_stdout: bool,
+    print_stderr: bool,
     output_blocking: bool,
     input: ExecInput,
     start_index: usize,
 ) -> Result<Child, String> {
     let mut command = create_command(
         arguments,
-        print_output,
+        print_stdout,
+        print_stderr,
         output_blocking,
         &input,
         start_index,
@@ -72,8 +108,9 @@ pub(crate) fn spawn(
 }
 
 fn create_command(
-    arguments: &Vec<String>,
-    print_output: bool,
+    arguments: &[String],
+    print_stdout: bool,
+    print_stderr: bool,
     output_blocking: bool,
     input: &ExecInput,
     start_index: usize,
@@ -94,12 +131,20 @@ fn create_command(
             ExecInput::Text(_) => command.stdin(Stdio::piped()),
         };
 
-        if print_output {
-            command.stdout(Stdio::inherit()).stderr(Stdio::inherit());
+        if print_stdout {
+            command.stdout(Stdio::inherit());
         } else if output_blocking {
-            command.stdout(Stdio::null()).stderr(Stdio::null());
+            command.stdout(Stdio::null());
         } else {
-            command.stdout(Stdio::piped()).stderr(Stdio::piped());
+            command.stdout(Stdio::piped());
+        }
+
+        if print_stderr {
+            command.stderr(Stdio::inherit());
+        } else if output_blocking {
+            command.stderr(Stdio::null());
+        } else {
+            command.stderr(Stdio::piped());
         }
 
         Ok(command)

@@ -117,16 +117,9 @@ pub(crate) fn return_handle(
 
 fn ensure_sub_state(key: &str, state: &mut HashMap<String, StateValue>) {
     match state.get(key) {
-        Some(value) => match value {
-            StateValue::SubState(_) => (),
-            _ => {
-                state.insert(key.to_string(), StateValue::SubState(HashMap::new()));
-                ()
-            }
-        },
-        None => {
+        Some(StateValue::SubState(_)) => (),
+        _ => {
             state.insert(key.to_string(), StateValue::SubState(HashMap::new()));
-            ()
         }
     }
 }
@@ -151,16 +144,9 @@ pub(crate) fn get_sub_state(
 
 pub(crate) fn ensure_list(key: &str, state: &mut HashMap<String, StateValue>) {
     match state.get(key) {
-        Some(value) => match value {
-            StateValue::List(_) => (),
-            _ => {
-                state.insert(key.to_string(), StateValue::List(vec![]));
-                ()
-            }
-        },
-        None => {
+        Some(StateValue::List(_)) => (),
+        _ => {
             state.insert(key.to_string(), StateValue::List(vec![]));
-            ()
         }
     }
 }
@@ -279,7 +265,7 @@ where
                 Err("Invalid handle provided.".to_string())
             }
         },
-        None => Err(format!("Handle: {} not found.", &key).to_string()),
+        None => Err(format!("Handle: {} not found.", key).to_string()),
     }
 }
 
@@ -349,7 +335,7 @@ where
                 Err("Invalid handle provided.".to_string())
             }
         },
-        None => Err(format!("Handle: {} not found.", &key).to_string()),
+        None => Err(format!("Handle: {} not found.", key).to_string()),
     }
 }
 
@@ -419,6 +405,6 @@ where
                 Err("Invalid handle provided.".to_string())
             }
         },
-        None => Err(format!("Handle: {} not found.", &key).to_string()),
+        None => Err(format!("Handle: {} not found.", key).to_string()),
     }
 }

@@ -54,24 +54,25 @@ fn serialize_ifelse_meta_info(
 fn deserialize_ifelse_meta_info(
     sub_state: &mut HashMap<String, StateValue>,
 ) -> Option<IfElseMetaInfo> {
-    let start = match sub_state.get("start") {
-        Some(state_value) => match state_value {
+    let start = {
+        let state_value = sub_state.get("start")?;
+        match state_value {
             StateValue::UnsignedNumber(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let end = match sub_state.get("end") {
-        Some(state_value) => match state_value {
+    let end = {
+        let state_value = sub_state.get("end")?;
+        match state_value {
             StateValue::UnsignedNumber(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
 
     let mut else_lines = vec![];
-    match sub_state.get("else_lines") {
-        Some(state_values_list) => match state_values_list {
+    {
+        let state_values_list = sub_state.get("else_lines")?;
+        match state_values_list {
             StateValue::List(list) => {
                 for state_value_item in list {
                     match state_value_item {
@@ -81,8 +82,7 @@ fn deserialize_ifelse_meta_info(
                 }
             }
             _ => return None,
-        },
-        None => return None,
+        }
     };
 
     Some(IfElseMetaInfo {
@@ -116,43 +116,40 @@ fn serialize_call_info(call_info: &CallInfo, sub_state: &mut HashMap<String, Sta
 }
 
 fn deserialize_call_info(sub_state: &mut HashMap<String, StateValue>) -> Option<CallInfo> {
-    let current = match sub_state.get("current") {
-        Some(state_value) => match state_value {
+    let current = {
+        let state_value = sub_state.get("current")?;
+        match state_value {
             StateValue::UnsignedNumber(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let passed = match sub_state.get("passed") {
-        Some(state_value) => match state_value {
+    let passed = {
+        let state_value = sub_state.get("passed")?;
+        match state_value {
             StateValue::Boolean(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let else_line_index = match sub_state.get("else_line_index") {
-        Some(state_value) => match state_value {
+    let else_line_index = {
+        let state_value = sub_state.get("else_line_index")?;
+        match state_value {
             StateValue::UnsignedNumber(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let meta_info = match sub_state.get("meta_info") {
-        Some(state_value) => match state_value.clone() {
-            StateValue::SubState(mut value) => match deserialize_ifelse_meta_info(&mut value) {
-                Some(meta_info) => meta_info,
-                None => return None,
-            },
+    let meta_info = {
+        let state_value = sub_state.get("meta_info")?;
+        match state_value.clone() {
+            StateValue::SubState(mut value) => deserialize_ifelse_meta_info(&mut value)?,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let line_context_name = match sub_state.get("line_context_name") {
-        Some(value) => match value {
+    let line_context_name = {
+        let value = sub_state.get("line_context_name")?;
+        match value {
             StateValue::String(line_context_name) => line_context_name.clone(),
             _ => return None,
-        },
-        None => return None,
+        }
     };
 
     Some(CallInfo {
@@ -249,9 +246,9 @@ fn get_or_create_if_meta_info_for_line(
     let if_state = get_core_sub_state_for_command(state, IFELSE_STATE_KEY.to_string());
     let if_meta_info_state = get_sub_state(META_INFO_STATE_KEY.to_string(), if_state);
 
-    let mut if_state_for_line = get_sub_state(key.clone(), if_meta_info_state);
+    let if_state_for_line = get_sub_state(key.clone(), if_meta_info_state);
 
-    let result = match deserialize_ifelse_meta_info(&mut if_state_for_line) {
+    let result = match deserialize_ifelse_meta_info(if_state_for_line) {
         Some(if_else_info) => Ok(if_else_info),
         None => match create_if_meta_info_for_line(line, instructions, package.clone()) {
             Ok(if_else_info) => {
@@ -262,14 +259,11 @@ fn get_or_create_if_meta_info_for_line(
         },
     };
 
-    match result {
-        Ok(ref info) => {
-            let end_if_command = EndIfCommand {
-                package: package.clone(),
-            };
-            end::set_command(info.end, state, end_if_command.name());
-        }
-        _ => (),
+    if let Ok(ref info) = result {
+        let end_if_command = EndIfCommand {
+            package: package.clone(),
+        };
+        end::set_command(info.end, state, end_if_command.name());
     };
 
     result

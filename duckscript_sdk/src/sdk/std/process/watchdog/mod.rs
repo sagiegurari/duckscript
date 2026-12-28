@@ -49,7 +49,7 @@ impl Command for CommandImpl {
             let mut index = 0;
             let mut looking_for = LookingFor::Flag;
             for argument in &context.arguments {
-                index = index + 1;
+                index += 1;
 
                 match looking_for {
                     LookingFor::Flag => match argument.as_str() {
@@ -112,7 +112,7 @@ impl Command for CommandImpl {
 
                 let mut attempt = 0;
                 loop {
-                    attempt = attempt + 1;
+                    attempt += 1;
 
                     match exec::exec(
                         &context.arguments,

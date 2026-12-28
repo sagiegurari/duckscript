@@ -37,12 +37,9 @@ static AUTHOR: &str = env!("CARGO_PKG_AUTHORS");
 static DESCRIPTION: &str = env!("CARGO_PKG_DESCRIPTION");
 
 fn main() {
-    match run_cli() {
-        Err(error) => {
-            println!("Error: {}", error);
-            exit(1);
-        }
-        _ => (),
+    if let Err(error) = run_cli() {
+        println!("Error: {}", error);
+        exit(1);
     };
 }
 

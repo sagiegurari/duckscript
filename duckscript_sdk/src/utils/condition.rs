@@ -20,7 +20,10 @@ pub(crate) fn is_true(value: Option<String>) -> bool {
     let failed = match value {
         Some(value_str) => {
             let lower_case = value_str.to_lowercase();
-            lower_case == "" || lower_case == "0" || lower_case == "false" || lower_case == "no"
+            lower_case.is_empty()
+                || lower_case == "0"
+                || lower_case == "false"
+                || lower_case == "no"
         }
         None => true,
     };
@@ -30,7 +33,7 @@ pub(crate) fn is_true(value: Option<String>) -> bool {
 
 pub(crate) fn eval_condition(
     arguments: &Vec<String>,
-    instructions: &Vec<Instruction>,
+    instructions: &[Instruction],
     state: &mut HashMap<String, StateValue>,
     variables: &mut HashMap<String, String>,
     commands: &mut Commands,
@@ -43,7 +46,7 @@ pub(crate) fn eval_condition(
 
         if eval_statement {
             match eval::eval_with_instructions(
-                &arguments,
+                arguments,
                 instructions,
                 state,
                 variables,
@@ -71,49 +74,44 @@ pub(crate) fn eval_condition_for_slice(arguments: &[String]) -> Result<bool, Str
         let mut searching_block_end = false;
         let mut start_block = 0;
         let mut counter = 0;
-        let mut index = 0;
         let mut total_evaluated = None;
         let mut partial_evaluated = None;
         let mut found_token = FoundToken::None;
-        for argument in arguments {
+        for (index, argument) in arguments.iter().enumerate() {
             if argument == "(" {
                 searching_block_end = true;
                 if counter == 0 {
                     start_block = index + 1
                 }
-                counter = counter + 1;
+                counter += 1;
             } else if argument == ")" {
-                counter = counter - 1;
+                counter -= 1;
 
                 if counter == 0 {
                     searching_block_end = false;
 
-                    match eval_condition_for_slice(&arguments[start_block..index]) {
-                        Ok(evaluated) => {
-                            start_block = 0;
+                    {
+                        let evaluated = eval_condition_for_slice(&arguments[start_block..index])?;
+                        start_block = 0;
 
-                            match found_token {
-                                FoundToken::None => {
-                                    total_evaluated = Some(evaluated);
-                                    found_token = FoundToken::Value;
-                                }
-                                FoundToken::And => {
-                                    partial_evaluated = Some(evaluated);
-                                    found_token = FoundToken::Value;
-                                }
-                                FoundToken::Or => {
-                                    partial_evaluated =
-                                        Some(evaluated || partial_evaluated.unwrap_or(false));
-                                    found_token = FoundToken::Value;
-                                }
-                                FoundToken::Value => {
-                                    return Err(
-                                        format!("Unexpected value: {}", argument).to_string()
-                                    );
-                                }
+                        match found_token {
+                            FoundToken::None => {
+                                total_evaluated = Some(evaluated);
+                                found_token = FoundToken::Value;
+                            }
+                            FoundToken::And => {
+                                partial_evaluated = Some(evaluated);
+                                found_token = FoundToken::Value;
+                            }
+                            FoundToken::Or => {
+                                partial_evaluated =
+                                    Some(evaluated || partial_evaluated.unwrap_or(false));
+                                found_token = FoundToken::Value;
+                            }
+                            FoundToken::Value => {
+                                return Err(format!("Unexpected value: {}", argument).to_string());
                             }
                         }
-                        Err(error) => return Err(error),
                     };
                 } else if counter < 0 {
                     return Err("Unexpected ')'".to_string());
@@ -164,8 +162,6 @@ pub(crate) fn eval_condition_for_slice(arguments: &[String]) -> Result<bool, Str
                     }
                 }
             }
-
-            index = index + 1;
         }
 
         if searching_block_end {

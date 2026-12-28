@@ -77,7 +77,7 @@ pub trait Command {
 
     /// Run the instruction.
     fn run(&self, mut _context: CommandInvocationContext) -> CommandResult {
-        CommandResult::Crash(format!("Not implemented for command: {}", &self.name()).to_string())
+        CommandResult::Crash(format!("Not implemented for command: {}", self.name()).to_string())
     }
 }
 
@@ -117,7 +117,7 @@ impl Commands {
         if self.commands.contains_key(&name) {
             return Err(ScriptError::Initialization(format!(
                 "Command: {} already defined.",
-                &name
+                name
             )));
         }
 
@@ -125,7 +125,7 @@ impl Commands {
             if self.aliases.contains_key(alias) {
                 return Err(ScriptError::Initialization(format!(
                     "Alias: {} for command: {} already defined.",
-                    &alias, &name
+                    alias, name
                 )));
             }
         }
@@ -143,12 +143,12 @@ impl Commands {
     /// Return the command based on the given command name/alias
     pub fn get(&self, name: &str) -> Option<&CommandBox> {
         let command_name = match self.aliases.get(name) {
-            Some(ref value) => value,
+            Some(value) => value,
             None => name,
         };
 
         match self.commands.get(command_name) {
-            Some(ref value) => Some(value),
+            Some(value) => Some(value),
             None => None,
         }
     }
@@ -164,7 +164,7 @@ impl Commands {
     /// It will also remove it in the process.
     pub fn get_for_use(&mut self, name: &str) -> Option<CommandBox> {
         let command_name = match self.aliases.get(name) {
-            Some(ref value) => value,
+            Some(value) => value,
             None => name,
         };
 
@@ -190,7 +190,7 @@ impl Commands {
     /// Removes the requested command.
     pub fn remove(&mut self, name: &str) -> bool {
         let command_name = match self.aliases.get(name) {
-            Some(ref value) => value,
+            Some(value) => value,
             None => name,
         };
 
@@ -205,5 +205,11 @@ impl Commands {
             }
             None => false,
         }
+    }
+}
+
+impl Default for Commands {
+    fn default() -> Self {
+        Self::new()
     }
 }

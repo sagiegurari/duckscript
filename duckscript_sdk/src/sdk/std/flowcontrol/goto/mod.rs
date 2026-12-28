@@ -38,7 +38,7 @@ impl Command for CommandImpl {
             if label.starts_with(":") {
                 CommandResult::GoTo(None, GoToValue::Label(label))
             } else {
-                CommandResult::Error(format!("Invalid label: {} provided.", &label).to_string())
+                CommandResult::Error(format!("Invalid label: {} provided.", label).to_string())
             }
         }
     }

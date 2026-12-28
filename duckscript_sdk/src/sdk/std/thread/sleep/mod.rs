@@ -48,7 +48,7 @@ impl Command for CommandImpl {
                     }
                 }
                 Err(_) => CommandResult::Error(
-                    format!("Non numeric value: {} provided.", &context.arguments[0]).to_string(),
+                    format!("Non numeric value: {} provided.", context.arguments[0]).to_string(),
                 ),
             }
         }

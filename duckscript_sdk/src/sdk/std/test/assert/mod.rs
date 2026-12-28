@@ -37,7 +37,7 @@ impl Command for CommandImpl {
                 CommandResult::Continue(Some("true".to_string()))
             } else {
                 let error_message = if context.arguments.len() == 1 {
-                    format!("Assert failed, value is falsy: {}", &context.arguments[0]).to_string()
+                    format!("Assert failed, value is falsy: {}", context.arguments[0]).to_string()
                 } else {
                     context.arguments[1].clone()
                 };

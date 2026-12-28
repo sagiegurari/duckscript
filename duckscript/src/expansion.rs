@@ -45,6 +45,8 @@ pub(crate) fn expand_by_wrapper(
     let mut key = String::new();
     let mut force_push = false;
     let mut single_type = true;
+    let mut depth = 0usize;
+    let mut prev_char = '\0';
     for next_char in value.chars() {
         if !found_prefix {
             if force_push {
@@ -61,23 +63,40 @@ pub(crate) fn expand_by_wrapper(
                 single_type = next_char == '$';
             } else if prefix_index == 1 && next_char == '{' {
                 found_prefix = true;
+                depth = 1;
                 prefix_index = 0;
                 key.clear();
             } else {
                 if prefix_index > 0 || found_prefix {
                     push_prefix(&mut value_string, single_type, found_prefix);
                     prefix_index = 0;
+                    // a % not followed by { is a literal percent, not multi expansion
+                    single_type = true;
                 }
                 value_string.push(next_char);
             }
+        } else if next_char == '{' && (prev_char == '$' || prev_char == '%') {
+            // nested expansion inside the key, e.g. ${object.arr[${i}]} (issue #435)
+            depth += 1;
+            key.push(next_char);
+        } else if next_char == '}' && depth > 1 {
+            depth -= 1;
+            key.push(next_char);
         } else if next_char == '}' {
-            if let Some(variable_value) = variables.get(&key) {
+            // expand any nested expansions in the key before lookup
+            let expanded_key = match expand_by_wrapper(&key, meta_info, variables) {
+                ExpandedValue::Single(value) => value,
+                ExpandedValue::Multi(values) => values.join(" "),
+                ExpandedValue::None => String::new(),
+            };
+            if let Some(variable_value) = variables.get(&expanded_key) {
                 value_string.push_str(variable_value)
             };
 
             key.clear();
             found_prefix = false;
-        } else if should_break_key(next_char) {
+            depth = 0;
+        } else if should_break_key(next_char) && depth <= 1 {
             if prefix_index > 0 || found_prefix {
                 push_prefix(&mut value_string, single_type, found_prefix);
                 prefix_index = 0;
@@ -90,6 +109,7 @@ pub(crate) fn expand_by_wrapper(
         } else {
             key.push(next_char);
         }
+        prev_char = next_char;
     }
 
     if force_push {
@@ -113,7 +133,7 @@ pub(crate) fn expand_by_wrapper(
     } else if single_type {
         ExpandedValue::Single(value_string.to_string())
     } else {
-        let chars = value_string.to_string().chars().collect();
+        let chars: Vec<char> = value_string.to_string().chars().collect();
         match parser::reparse_arguments(meta_info, &chars, 0) {
             Ok(values_option) => match values_option {
                 Some(values) => ExpandedValue::Multi(values),

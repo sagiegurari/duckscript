@@ -44,19 +44,19 @@ fn serialize_while_meta_info(
 fn deserialize_while_meta_info(
     sub_state: &mut HashMap<String, StateValue>,
 ) -> Option<WhileMetaInfo> {
-    let start = match sub_state.get("start") {
-        Some(state_value) => match state_value {
+    let start = {
+        let state_value = sub_state.get("start")?;
+        match state_value {
             StateValue::UnsignedNumber(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let end = match sub_state.get("end") {
-        Some(state_value) => match state_value {
+    let end = {
+        let state_value = sub_state.get("end")?;
+        match state_value {
             StateValue::UnsignedNumber(value) => *value,
             _ => return None,
-        },
-        None => return None,
+        }
     };
 
     Some(WhileMetaInfo { start, end })
@@ -76,22 +76,19 @@ fn serialize_call_info(call_info: &CallInfo, sub_state: &mut HashMap<String, Sta
 }
 
 fn deserialize_call_info(sub_state: &mut HashMap<String, StateValue>) -> Option<CallInfo> {
-    let meta_info = match sub_state.get("meta_info") {
-        Some(state_value) => match state_value.clone() {
-            StateValue::SubState(mut value) => match deserialize_while_meta_info(&mut value) {
-                Some(meta_info) => meta_info,
-                None => return None,
-            },
+    let meta_info = {
+        let state_value = sub_state.get("meta_info")?;
+        match state_value.clone() {
+            StateValue::SubState(mut value) => deserialize_while_meta_info(&mut value)?,
             _ => return None,
-        },
-        None => return None,
+        }
     };
-    let line_context_name = match sub_state.get("line_context_name") {
-        Some(value) => match value {
+    let line_context_name = {
+        let value = sub_state.get("line_context_name")?;
+        match value {
             StateValue::String(line_context_name) => line_context_name.clone(),
             _ => return None,
-        },
-        None => return None,
+        }
     };
 
     Some(CallInfo {
@@ -172,9 +169,9 @@ fn get_or_create_while_meta_info_for_line(
     let while_state = get_core_sub_state_for_command(state, WHILE_STATE_KEY.to_string());
     let while_meta_info_state = get_sub_state(META_INFO_STATE_KEY.to_string(), while_state);
 
-    let mut while_state_for_line = get_sub_state(key.clone(), while_meta_info_state);
+    let while_state_for_line = get_sub_state(key.clone(), while_meta_info_state);
 
-    let result = match deserialize_while_meta_info(&mut while_state_for_line) {
+    let result = match deserialize_while_meta_info(while_state_for_line) {
         Some(while_info) => Ok(while_info),
         None => match create_while_meta_info_for_line(line, instructions, package.clone()) {
             Ok(while_info) => {
@@ -185,14 +182,11 @@ fn get_or_create_while_meta_info_for_line(
         },
     };
 
-    match result {
-        Ok(ref info) => {
-            let end_while_command = EndWhileCommand {
-                package: package.clone(),
-            };
-            end::set_command(info.end, state, end_while_command.name());
-        }
-        _ => (),
+    if let Ok(ref info) = result {
+        let end_while_command = EndWhileCommand {
+            package: package.clone(),
+        };
+        end::set_command(info.end, state, end_while_command.name());
     };
 
     result

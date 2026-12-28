@@ -37,7 +37,7 @@ impl Command for CommandImpl {
                 Ok(value) => value,
                 Err(_) => {
                     return CommandResult::Error(
-                        format!("Non numeric value: {} provided.", &context.arguments[0])
+                        format!("Non numeric value: {} provided.", context.arguments[0])
                             .to_string(),
                     );
                 }
@@ -47,7 +47,7 @@ impl Command for CommandImpl {
                 Ok(value) => value,
                 Err(_) => {
                     return CommandResult::Error(
-                        format!("Non numeric value: {} provided.", &context.arguments[1])
+                        format!("Non numeric value: {} provided.", context.arguments[1])
                             .to_string(),
                     );
                 }
@@ -55,10 +55,14 @@ impl Command for CommandImpl {
 
             if start > end {
                 CommandResult::Error("Invalid arguments provided, range start value cannot be bigger than the range end value.".to_string())
+            } else if end.checked_sub(start).is_none_or(|size| size > 1_000_000) {
+                // guard against huge allocations aborting the process (issue #514)
+                CommandResult::Error(
+                    "Invalid arguments provided, range size cannot be bigger than 1000000."
+                        .to_string(),
+                )
             } else {
-                let array: Vec<_> = (start..end)
-                    .map(|value| StateValue::Number64Bit(value))
-                    .collect();
+                let array: Vec<_> = (start..end).map(StateValue::Number64Bit).collect();
 
                 let key = put_handle(context.state, StateValue::List(array));
 

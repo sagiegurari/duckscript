@@ -40,7 +40,7 @@ impl Command for CommandImpl {
 
             match state.get(key) {
                 Some(state_value) => match state_value {
-                    StateValue::ByteArray(binary) => match str::from_utf8(&binary) {
+                    StateValue::ByteArray(binary) => match str::from_utf8(binary) {
                         Ok(text) => CommandResult::Continue(Some(text.to_string())),
                         Err(error) => CommandResult::Error(error.to_string()),
                     },

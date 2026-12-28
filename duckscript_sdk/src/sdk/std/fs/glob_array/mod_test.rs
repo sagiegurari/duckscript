@@ -97,3 +97,24 @@ fn run_results_partial_found() {
         _ => panic!("Invalid handle type."),
     }
 }
+
+#[test]
+#[cfg(unix)]
+fn run_cyclic_symlink() {
+    let base = "./target/_duckscript/glob/cyclic";
+    assert!(fsio::directory::create(&format!("{}/dir", base)).is_ok());
+    let link = format!("{}/dir/loop", base);
+    drop(std::fs::remove_file(&link));
+    std::os::unix::fs::symlink("..", &link).unwrap();
+
+    let mut context = test::run_script_and_validate(
+        vec![create("")],
+        &format!("out = glob_array {}/**/*", base),
+        CommandValidation::Contains("out".to_string(), "handle:".to_string()),
+    );
+    let state = get_handles_sub_state(&mut context.state);
+    match state.remove(context.variables.get("out").unwrap()).unwrap() {
+        StateValue::List(list) => assert_eq!(list.len(), 2),
+        _ => panic!("Invalid handle type."),
+    }
+}

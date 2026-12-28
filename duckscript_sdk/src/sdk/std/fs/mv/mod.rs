@@ -56,7 +56,7 @@ impl Command for CommandImpl {
                     match create_parent(&target_path) {
                         Ok(_) => {
                             let options = fs_extra::file::CopyOptions::new().overwrite(true);
-                            match fs_extra::file::move_file(source_path, &target_path, &options) {
+                            match fs_extra::file::move_file(source_path, target_path, &options) {
                                 Ok(_) => CommandResult::Continue(Some("true".to_string())),
                                 Err(error) => CommandResult::Error(error.to_string()),
                             }

@@ -33,10 +33,7 @@ impl Command for CommandImpl {
         } else {
             let result = context.arguments[0].find(&context.arguments[1]);
 
-            let result_string = match result {
-                Some(value) => Some(value.to_string()),
-                None => None,
-            };
+            let result_string = result.map(|value| value.to_string());
 
             CommandResult::Continue(result_string)
         }

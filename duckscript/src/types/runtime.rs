@@ -68,6 +68,12 @@ impl Context {
     }
 }
 
+impl Default for Context {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// The runtime structure
 pub struct Runtime {
     /// The script instructions
@@ -87,10 +93,7 @@ impl Runtime {
             instructions: None,
             label_to_line: HashMap::new(),
             context,
-            env: match env {
-                Some(value) => value,
-                None => Env::default(),
-            },
+            env: env.unwrap_or_default(),
         }
     }
 }

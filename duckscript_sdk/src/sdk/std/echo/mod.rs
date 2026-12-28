@@ -34,7 +34,7 @@ impl Command for CommandImpl {
             }
         }
 
-        match writeln!(context.env.out, "") {
+        match writeln!(context.env.out) {
             Ok(_) => CommandResult::Continue(Some(context.arguments.len().to_string())),
             Err(error) => CommandResult::Error(error.to_string()),
         }

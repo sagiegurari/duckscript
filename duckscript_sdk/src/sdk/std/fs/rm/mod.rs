@@ -45,18 +45,17 @@ impl Command for CommandImpl {
                 (0, false)
             };
 
-            let end_index = context.arguments.len();
-            for index in start_index..end_index {
-                let path = Path::new(&context.arguments[index]);
+            for argument in context.arguments.iter().skip(start_index) {
+                let path = Path::new(argument);
 
                 let result = if !path.exists() {
                     Ok(())
                 } else if path.is_file() {
-                    fs::remove_file(&path)
+                    fs::remove_file(path)
                 } else if recursive {
-                    fs::remove_dir_all(&path)
+                    fs::remove_dir_all(path)
                 } else {
-                    fs::remove_dir(&path)
+                    fs::remove_dir(path)
                 };
 
                 if let Err(error) = result {

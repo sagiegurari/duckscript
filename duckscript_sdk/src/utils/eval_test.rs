@@ -43,9 +43,8 @@ fn eval_with_error_label_only() {
 #[test]
 fn eval_with_error_command_no_output() {
     let mut commands = Commands::new();
-    match commands.set(Box::new(SetCommand {})) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(Box::new(SetCommand {})) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 
@@ -66,9 +65,8 @@ fn eval_with_error_command_no_output() {
 #[test]
 fn eval_with_error_command_with_output() {
     let mut commands = Commands::new();
-    match commands.set(Box::new(SetCommand {})) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(Box::new(SetCommand {})) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 
@@ -89,9 +87,8 @@ fn eval_with_error_command_with_output() {
 #[test]
 fn eval_with_error_command_with_output_with_spaces() {
     let mut commands = Commands::new();
-    match commands.set(Box::new(SetCommand {})) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(Box::new(SetCommand {})) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 
@@ -112,9 +109,8 @@ fn eval_with_error_command_with_output_with_spaces() {
 #[test]
 fn eval_with_error_command_with_output_with_spaces_and_all_line_types() {
     let mut commands = Commands::new();
-    match commands.set(Box::new(SetCommand {})) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(Box::new(SetCommand {})) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 
@@ -162,9 +158,8 @@ fn eval_with_error_parse_error() {
 #[test]
 fn eval_with_eq_empty_args() {
     let mut commands = Commands::new();
-    match commands.set(EqCreate("")) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(EqCreate("")) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 
@@ -185,9 +180,8 @@ fn eval_with_eq_empty_args() {
 #[test]
 fn eval_with_eq_true_args() {
     let mut commands = Commands::new();
-    match commands.set(EqCreate("")) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(EqCreate("")) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 
@@ -208,9 +202,8 @@ fn eval_with_eq_true_args() {
 #[test]
 fn eval_with_eq_true_and_false_args() {
     let mut commands = Commands::new();
-    match commands.set(EqCreate("")) {
-        Err(error) => panic!("{}", error),
-        _ => (),
+    if let Err(error) = commands.set(EqCreate("")) {
+        panic!("{}", error)
     };
     let mut env = Env::default();
 

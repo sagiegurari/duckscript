@@ -49,7 +49,7 @@ impl Command for CommandImpl {
                             for (env_key, env_value) in map {
                                 if !env_key.is_empty() {
                                     if let Ok(env_value_string) = get_as_string(env_value) {
-                                        env::set_var(&env_key, &env_value_string);
+                                        env::set_var(env_key, &env_value_string);
                                     }
                                 }
                             }

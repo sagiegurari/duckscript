@@ -42,7 +42,7 @@ impl Command for CommandImpl {
             match state.get(key) {
                 Some(state_value) => match state_value {
                     StateValue::ByteArray(binary) => {
-                        let result = io::write_to_file(&context.arguments[0], &binary, false);
+                        let result = io::write_to_file(&context.arguments[0], binary, false);
 
                         match result {
                             Ok(_) => CommandResult::Continue(Some("true".to_string())),

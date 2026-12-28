@@ -53,7 +53,7 @@ impl Command for CommandImpl {
             {
                 match entry {
                     Ok(path) => {
-                        let value_string: String = FromPath::from_path(&path.path());
+                        let value_string: String = FromPath::from_path(path.path());
                         let state_value = StateValue::String(value_string);
 
                         array.push(state_value);

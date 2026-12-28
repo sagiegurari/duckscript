@@ -28,9 +28,7 @@ fn run_no_arguments() {
         CommandValidation::Match("out".to_string(), home_dir),
     );
 
-    match env::set_current_dir(Path::new(&current_dir)) {
-        _ => (),
-    };
+    drop(env::set_current_dir(Path::new(&current_dir)));
 }
 
 #[test]

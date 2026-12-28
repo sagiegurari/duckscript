@@ -48,7 +48,7 @@ impl Command for CommandImpl {
                                 let aliases_line = if !aliases.is_empty() {
                                     let mut aliases_docs_buffer = aliases.join(", ");
                                     aliases_docs_buffer.insert_str(0, " (");
-                                    aliases_docs_buffer.push_str(")");
+                                    aliases_docs_buffer.push(')');
 
                                     aliases_docs_buffer
                                 } else {
@@ -68,14 +68,14 @@ impl Command for CommandImpl {
                         }
                     };
                 } else {
-                    if let Err(error) = writeln!(context.env.out, "Command: {} skipped.", &name) {
+                    if let Err(error) = writeln!(context.env.out, "Command: {} skipped.", name) {
                         return CommandResult::Error(error.to_string());
                     }
                 }
             }
 
             // create doc per command
-            buffer.push_str("\n");
+            buffer.push('\n');
             for name in &names {
                 if name.starts_with(&prefix) {
                     let command = match context.commands.get(name) {

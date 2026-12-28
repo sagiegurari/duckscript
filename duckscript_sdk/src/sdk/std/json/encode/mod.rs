@@ -19,9 +19,9 @@ fn encode_array(name: &str, values: &HashMap<&str, &str>) -> Result<Value, Strin
 
                 for index in 0..length {
                     let array_item_name = format!("{}[{}]", name, index);
-                    match encode_any(&array_item_name, values) {
-                        Ok(array_item) => json_vec.push(array_item),
-                        Err(error) => return Err(error),
+                    {
+                        let array_item = encode_any(&array_item_name, values)?;
+                        json_vec.push(array_item)
                     }
                 }
 
@@ -41,7 +41,7 @@ fn encode_object(name: &str, values: &HashMap<&str, &str>) -> Result<Value, Stri
     let child_prefix_end = child_prefix.len() - 1;
     let mut children: HashSet<&str> = HashSet::new();
 
-    for (key, _) in values {
+    for key in values.keys() {
         if key.starts_with(&child_prefix) {
             let last_index = key.rfind('.').unwrap();
 
@@ -60,13 +60,10 @@ fn encode_object(name: &str, values: &HashMap<&str, &str>) -> Result<Value, Stri
     let mut object = Map::new();
     let prefix_length = name.len() + 1;
     for key in children {
-        match encode_any(key, values) {
-            Ok(json_value) => {
-                let child_key = &key[prefix_length..];
-                object.insert(child_key.to_string(), json_value);
-                ()
-            }
-            Err(error) => return Err(error),
+        {
+            let json_value = encode_any(key, values)?;
+            let child_key = &key[prefix_length..];
+            object.insert(child_key.to_string(), json_value);
         }
     }
 
@@ -134,11 +131,9 @@ fn encode_from_state_value(
             let mut items = vec![];
 
             for item in list {
-                match encode_from_state_value(item, state) {
-                    Ok(item_value) => {
-                        items.push(item_value);
-                    }
-                    Err(error) => return Err(error),
+                {
+                    let item_value = encode_from_state_value(item, state)?;
+                    items.push(item_value);
                 };
             }
 
@@ -148,11 +143,9 @@ fn encode_from_state_value(
             let mut items = Map::new();
 
             for (key, value) in sub_state {
-                match encode_from_state_value(value, state) {
-                    Ok(item_value) => {
-                        items.insert(key.to_string(), item_value);
-                    }
-                    Err(error) => return Err(error),
+                {
+                    let item_value = encode_from_state_value(value, state)?;
+                    items.insert(key.to_string(), item_value);
                 }
             }
 

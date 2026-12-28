@@ -90,3 +90,21 @@ fn run_get_exit_code_error() {
         CommandValidation::Match("out".to_string(), "1".to_string()),
     );
 }
+
+#[test]
+#[cfg(target_os = "linux")]
+fn run_print_stderr_captures_stdout() {
+    let context = test::run_script_and_validate(
+        vec![create("")],
+        "out = exec --print-stderr sh -c \"echo out; echo err >&2\"",
+        CommandValidation::Match("out.code".to_string(), "0".to_string()),
+    );
+    assert!(context.variables.get("out.stdout").unwrap().contains("out"));
+    assert!(context.variables.get("out.stderr").unwrap().is_empty());
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+fn run_fail_on_error_with_output() {
+    test::run_script_and_error(vec![create("")], "out = exec --fail-on-error false", "out");
+}

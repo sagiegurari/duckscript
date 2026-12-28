@@ -31,7 +31,7 @@ impl Command for CommandImpl {
         let string_value = format!("{:#?}", context.state).to_string();
 
         if context.output_variable.is_none() {
-            match writeln!(context.env.out, "{}", &string_value) {
+            match writeln!(context.env.out, "{}", string_value) {
                 Ok(_) => (),
                 Err(error) => return CommandResult::Error(error.to_string()),
             };

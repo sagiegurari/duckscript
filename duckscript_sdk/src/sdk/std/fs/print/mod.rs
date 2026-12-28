@@ -33,7 +33,7 @@ impl Command for CommandImpl {
         } else {
             let mut all_text = String::new();
             for argument in &context.arguments {
-                let result = io::read_text_file(&argument);
+                let result = io::read_text_file(argument);
 
                 match result {
                     Ok(text) => all_text.push_str(&text),
@@ -41,7 +41,7 @@ impl Command for CommandImpl {
                 }
             }
 
-            match writeln!(context.env.out, "{}", &all_text) {
+            match writeln!(context.env.out, "{}", all_text) {
                 Ok(_) => CommandResult::Continue(Some(all_text)),
                 Err(error) => CommandResult::Error(error.to_string()),
             }

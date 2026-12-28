@@ -541,6 +541,35 @@ pub fn run_script(text: &str, context: Context, env: Option<Env>) -> Result<Cont
 pub fn run_script_file(file: &str, context: Context, env: Option<Env>) -> Result<Context, ScriptError>;
 ```
 
+
+### Capturing Script Output
+By default script output goes to the parent process stdout/stderr.
+Pass a custom `Env` with your own writers to capture it instead:
+
+```rust
+use duckscript::types::env::Env;
+use std::io::Write;
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone)]
+struct SharedBuffer(Arc<Mutex<Vec<u8>>>);
+
+impl Write for SharedBuffer {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+let buffer = SharedBuffer(Arc::new(Mutex::new(Vec::new())));
+let env = Env::new(Some(Box::new(buffer.clone())), None, None);
+runner::run_script("echo hello", context, Some(env))?;
+let output = String::from_utf8(buffer.0.lock().unwrap().clone()).unwrap();
+```
+
 <a name="editor-support"></a>
 ## Editor Support
 * Vim: [vim-duckscript](https://github.com/nastevens/vim-duckscript)

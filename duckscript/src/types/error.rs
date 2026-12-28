@@ -74,36 +74,36 @@ impl Display for ScriptError {
             Self::Runtime(ref message, ref meta_info) => {
                 let empty_meta_data = InstructionMetaInfo::new();
                 let meta_info_value = meta_info.as_ref().unwrap_or(&empty_meta_data);
-                format_error_message(formatter, &meta_info_value, message)
+                format_error_message(formatter, meta_info_value, message)
             }
             Self::PreProcessNoCommandFound(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "preprocessor is missing a command")
+                format_error_message(formatter, meta_info, "preprocessor is missing a command")
             }
             Self::ControlWithoutValidValue(ref meta_info) => format_error_message(
                 formatter,
-                &meta_info,
+                meta_info,
                 "control character found without a valid value",
             ),
             Self::InvalidControlLocation(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "invalid control character location")
+                format_error_message(formatter, meta_info, "invalid control character location")
             }
             Self::MissingEndQuotes(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "missing end quotes")
+                format_error_message(formatter, meta_info, "missing end quotes")
             }
             Self::MissingOutputVariableName(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "missing variable name")
+                format_error_message(formatter, meta_info, "missing variable name")
             }
             Self::InvalidEqualsLocation(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "invalid equals sign location")
+                format_error_message(formatter, meta_info, "invalid equals sign location")
             }
             Self::InvalidQuotesLocation(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "invalid quotes location")
+                format_error_message(formatter, meta_info, "invalid quotes location")
             }
             Self::EmptyLabel(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "empty label found")
+                format_error_message(formatter, meta_info, "empty label found")
             }
             Self::UnknownPreProcessorCommand(ref meta_info) => {
-                format_error_message(formatter, &meta_info, "unknown preprocessor command")
+                format_error_message(formatter, meta_info, "unknown preprocessor command")
             }
         }
     }

@@ -27,13 +27,13 @@ impl Command for CommandImpl {
         Box::new((*self).clone())
     }
 
-    fn run(&self, mut context: CommandInvocationContext) -> CommandResult {
+    fn run(&self, context: CommandInvocationContext) -> CommandResult {
         eval::eval_with_error(
             &context.arguments,
-            &mut context.state,
-            &mut context.variables,
-            &mut context.commands,
-            &mut context.env,
+            context.state,
+            context.variables,
+            context.commands,
+            context.env,
         )
     }
 }

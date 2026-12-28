@@ -19,7 +19,7 @@ fn expand_by_wrapper_control_chars() {
     let mut variables = HashMap::new();
     variables.insert("FOUND".to_string(), r#"abc/123\\123"#.to_string());
 
-    let output = expand_by_wrapper("${FOUND}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("${FOUND}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -31,7 +31,7 @@ fn expand_by_wrapper_only_control_chars() {
     let mut variables = HashMap::new();
     variables.insert("FOUND".to_string(), r#"\\"#.to_string());
 
-    let output = expand_by_wrapper("${FOUND}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("${FOUND}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -43,7 +43,7 @@ fn expand_by_wrapper_only_control_chars2() {
     let mut variables = HashMap::new();
     variables.insert("FOUND".to_string(), r#"\\\\"#.to_string());
 
-    let output = expand_by_wrapper("${FOUND}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("${FOUND}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -58,7 +58,7 @@ fn expand_by_wrapper_found_fully() {
     variables.insert("FOUND3".to_string(), "test3".to_string());
     variables.insert("FOUND4".to_string(), "test4".to_string());
 
-    let output = expand_by_wrapper("${FOUND1}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("${FOUND1}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -86,7 +86,7 @@ value3:${FOUND3}
 value4:${FOUND4}
     "#,
         &InstructionMetaInfo::new(),
-        &mut variables,
+        &variables,
     );
 
     let value = get_single_value(output);
@@ -127,7 +127,7 @@ value3:${PARTIAL_FOUND3}
 value4:${PARTIAL_FOUND4}
     "#,
         &InstructionMetaInfo::new(),
-        &mut variables,
+        &variables,
     );
 
     let value = get_single_value(output);
@@ -165,7 +165,7 @@ value2:${NO_SUFFIX2}
 value3:${NO_SUFFIX3
     "#,
         &InstructionMetaInfo::new(),
-        &mut variables,
+        &variables,
     );
 
     let value = get_single_value(output);
@@ -186,11 +186,11 @@ value3:${NO_SUFFIX3
 
 #[test]
 fn expand_by_wrapper_no_suffix_single() {
-    let mut variables = HashMap::new();
+    let variables = HashMap::new();
     let output = expand_by_wrapper(
         "${NO_SUFFIX_SINGLE",
         &InstructionMetaInfo::new(),
-        &mut variables,
+        &variables,
     );
 
     let value = get_single_value(output);
@@ -219,7 +219,7 @@ value3:${FOUND3}
 value4:${FOUND4}
     "#,
         &InstructionMetaInfo::new(),
-        &mut variables,
+        &variables,
     );
 
     let value = get_single_value(output);
@@ -261,7 +261,7 @@ value3:${FOUND3}
 value4:${FOUND4}
     "#,
         &InstructionMetaInfo::new(),
-        &mut variables,
+        &variables,
     );
 
     let value = get_single_value(output);
@@ -287,7 +287,7 @@ fn expand_by_wrapper_control_chars_multi() {
     let mut variables = HashMap::new();
     variables.insert("FOUND".to_string(), r#"abc/123\\123"#.to_string());
 
-    let output = expand_by_wrapper("%{FOUND}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("%{FOUND}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_multi_value(output);
 
@@ -300,7 +300,7 @@ fn expand_by_wrapper_split_multi() {
     let mut variables = HashMap::new();
     variables.insert("FOUND".to_string(), r#"abc 123"#.to_string());
 
-    let output = expand_by_wrapper("%{FOUND}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("%{FOUND}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_multi_value(output);
 
@@ -319,7 +319,7 @@ lines"#
             .to_string(),
     );
 
-    let output = expand_by_wrapper("%{FOUND}", &InstructionMetaInfo::new(), &mut variables);
+    let output = expand_by_wrapper("%{FOUND}", &InstructionMetaInfo::new(), &variables);
 
     let value = get_multi_value(output);
 
@@ -332,8 +332,8 @@ lines"#
 
 #[test]
 fn expand_by_wrapper_dollar_sign() {
-    let mut variables = HashMap::new();
-    let output = expand_by_wrapper("$", &InstructionMetaInfo::new(), &mut variables);
+    let variables = HashMap::new();
+    let output = expand_by_wrapper("$", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -342,8 +342,8 @@ fn expand_by_wrapper_dollar_sign() {
 
 #[test]
 fn expand_by_wrapper_dollar_sign_with_escape() {
-    let mut variables = HashMap::new();
-    let output = expand_by_wrapper("\\$", &InstructionMetaInfo::new(), &mut variables);
+    let variables = HashMap::new();
+    let output = expand_by_wrapper("\\$", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -352,8 +352,8 @@ fn expand_by_wrapper_dollar_sign_with_escape() {
 
 #[test]
 fn expand_by_wrapper_percentage_sign() {
-    let mut variables = HashMap::new();
-    let output = expand_by_wrapper("%", &InstructionMetaInfo::new(), &mut variables);
+    let variables = HashMap::new();
+    let output = expand_by_wrapper("%", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
@@ -362,10 +362,23 @@ fn expand_by_wrapper_percentage_sign() {
 
 #[test]
 fn expand_by_wrapper_percentage_sign_with_escape() {
-    let mut variables = HashMap::new();
-    let output = expand_by_wrapper("\\%", &InstructionMetaInfo::new(), &mut variables);
+    let variables = HashMap::new();
+    let output = expand_by_wrapper("\\%", &InstructionMetaInfo::new(), &variables);
 
     let value = get_single_value(output);
 
     assert_eq!("%", value);
+}
+
+#[test]
+fn expand_by_wrapper_nested() {
+    let mut variables = HashMap::new();
+    variables.insert("i".to_string(), "1".to_string());
+    variables.insert("object.obj_array.obj[1]".to_string(), "2".to_string());
+    let output = expand_by_wrapper(
+        "${object.obj_array.obj[${i}]}",
+        &InstructionMetaInfo::new(),
+        &variables,
+    );
+    assert_eq!("2", get_single_value(output));
 }

@@ -46,7 +46,7 @@ fn store_fn_info_in_state(
         if stored_fn.start != meta_info.start || stored_fn.end != meta_info.end {
             return Err(format!(
                 "Function: {} already defined at: {} to: {}",
-                &stored_fn.name, stored_fn.start, stored_fn.end
+                stored_fn.name, stored_fn.start, stored_fn.end
             )
             .to_string());
         }
@@ -70,30 +70,21 @@ fn get_fn_info_from_state(
     name: &str,
 ) -> Option<FunctionMetaInfo> {
     let fn_state = get_core_sub_state_for_command(state, FUNCTION_STATE_KEY.to_string());
-    let mut meta_info_state = get_sub_state(META_INFO_STATE_KEY.to_string(), fn_state);
-    let fn_info_state = get_sub_state(name.to_string(), &mut meta_info_state);
+    let meta_info_state = get_sub_state(META_INFO_STATE_KEY.to_string(), fn_state);
+    let fn_info_state = get_sub_state(name.to_string(), meta_info_state);
 
     if fn_info_state.contains_key("start") {
         let start = match fn_info_state.get("start") {
-            Some(state_value) => match state_value {
-                StateValue::UnsignedNumber(value) => *value,
-                _ => return None, //ignore corrupted data
-            },
-            _ => return None,
+            Some(StateValue::UnsignedNumber(value)) => *value,
+            _ => return None, //ignore corrupted data
         };
         let end = match fn_info_state.get("end") {
-            Some(state_value) => match state_value {
-                StateValue::UnsignedNumber(value) => *value,
-                _ => return None, //ignore corrupted data
-            },
-            _ => return None,
+            Some(StateValue::UnsignedNumber(value)) => *value,
+            _ => return None, //ignore corrupted data
         };
 
         let scoped = match fn_info_state.get("scoped") {
-            Some(state_value) => match state_value {
-                StateValue::Boolean(value) => *value,
-                _ => false,
-            },
+            Some(StateValue::Boolean(value)) => *value,
             _ => false,
         };
 
@@ -148,35 +139,23 @@ fn pop_from_call_stack(state: &mut HashMap<String, StateValue>) -> Option<CallIn
         Some(sub_state_value) => match sub_state_value {
             StateValue::SubState(sub_state) => {
                 let call_line = match sub_state.get("call_line") {
-                    Some(value) => match value {
-                        StateValue::UnsignedNumber(call_line) => *call_line,
-                        _ => return pop_from_call_stack(state),
-                    },
-                    None => return pop_from_call_stack(state),
+                    Some(StateValue::UnsignedNumber(call_line)) => *call_line,
+                    _ => return pop_from_call_stack(state),
                 };
 
                 let start_line = match sub_state.get("start_line") {
-                    Some(value) => match value {
-                        StateValue::UnsignedNumber(start_line) => *start_line,
-                        _ => return pop_from_call_stack(state),
-                    },
-                    None => return pop_from_call_stack(state),
+                    Some(StateValue::UnsignedNumber(start_line)) => *start_line,
+                    _ => return pop_from_call_stack(state),
                 };
 
                 let end_line = match sub_state.get("end_line") {
-                    Some(value) => match value {
-                        StateValue::UnsignedNumber(end_line) => *end_line,
-                        _ => return pop_from_call_stack(state),
-                    },
-                    None => return pop_from_call_stack(state),
+                    Some(StateValue::UnsignedNumber(end_line)) => *end_line,
+                    _ => return pop_from_call_stack(state),
                 };
 
                 let line_context_name = match sub_state.get("line_context_name") {
-                    Some(value) => match value {
-                        StateValue::String(line_context_name) => line_context_name.clone(),
-                        _ => return pop_from_call_stack(state),
-                    },
-                    None => return pop_from_call_stack(state),
+                    Some(StateValue::String(line_context_name)) => line_context_name.clone(),
+                    _ => return pop_from_call_stack(state),
                 };
 
                 let output_variable = match sub_state.get("output_variable") {
@@ -188,11 +167,8 @@ fn pop_from_call_stack(state: &mut HashMap<String, StateValue>) -> Option<CallIn
                 };
 
                 let scoped = match sub_state.get("scoped") {
-                    Some(value) => match value {
-                        StateValue::Boolean(scoped) => *scoped,
-                        _ => false,
-                    },
-                    None => false,
+                    Some(StateValue::Boolean(scoped)) => *scoped,
+                    _ => false,
                 };
 
                 Some(CallInfo {
@@ -204,7 +180,7 @@ fn pop_from_call_stack(state: &mut HashMap<String, StateValue>) -> Option<CallIn
                     scoped,
                 })
             }
-            _ => return pop_from_call_stack(state),
+            _ => pop_from_call_stack(state),
         },
         None => None,
     }
@@ -221,16 +197,15 @@ fn run_call(
     match get_fn_info_from_state(state, &function_name) {
         Some(fn_info) => {
             if fn_info.scoped {
-                match scope::push(variables, state, &vec![]) {
-                    Err(error) => return CommandResult::Error(error),
-                    _ => (),
+                if let Err(error) = scope::push(variables, state, &[]) {
+                    return CommandResult::Error(error);
                 }
             }
 
             // define function arguments
             let mut index = 0;
             for argument in arguments {
-                index = index + 1;
+                index += 1;
 
                 variables.insert(index.to_string(), argument.to_string());
             }
@@ -250,9 +225,7 @@ fn run_call(
 
             CommandResult::GoTo(None, GoToValue::Line(fn_info.start + 1))
         }
-        None => {
-            CommandResult::Error(format!("Function: {} not found.", &function_name).to_string())
-        }
+        None => CommandResult::Error(format!("Function: {} not found.", function_name).to_string()),
     }
 }
 
@@ -309,7 +282,7 @@ impl Command for FunctionCommand {
                         CommandResult::Error(
                             format!(
                                 "Function: {} already defined at: {} to: {}",
-                                &fn_info.name, fn_info.start, fn_info.end
+                                fn_info.name, fn_info.start, fn_info.end
                             )
                             .to_string(),
                         )
@@ -422,7 +395,7 @@ impl Command for FunctionCommand {
                                 }
                             }
                             None => CommandResult::Crash(
-                                format!("Function: {} end not found.", &function_name).to_string(),
+                                format!("Function: {} end not found.", function_name).to_string(),
                             ),
                         },
                         Err(error) => CommandResult::Crash(error),
@@ -475,9 +448,8 @@ impl Command for EndFunctionCommand {
                     let next_line = call_info.call_line + 1;
 
                     if call_info.scoped {
-                        match scope::pop(context.variables, context.state, &vec![]) {
-                            Err(error) => return CommandResult::Error(error),
-                            _ => (),
+                        if let Err(error) = scope::pop(context.variables, context.state, &[]) {
+                            return CommandResult::Error(error);
                         }
                     }
 
@@ -523,17 +495,14 @@ impl Command for ReturnCommand {
                     && call_info.end_line > context.line
                     && call_info.line_context_name == line_context_name
                 {
-                    match call_info.output_variable {
-                        Some(ref name) => {
-                            if context.arguments.is_empty() {
-                                context.variables.remove(name);
-                            } else {
-                                context
-                                    .variables
-                                    .insert(name.to_string(), context.arguments[0].clone());
-                            }
+                    if let Some(ref name) = call_info.output_variable {
+                        if context.arguments.is_empty() {
+                            context.variables.remove(name);
+                        } else {
+                            context
+                                .variables
+                                .insert(name.to_string(), context.arguments[0].clone());
                         }
-                        None => (),
                     };
 
                     let output = if context.arguments.is_empty() {
@@ -548,9 +517,8 @@ impl Command for ReturnCommand {
                             None => vec![],
                         };
 
-                        match scope::pop(context.variables, context.state, &copy) {
-                            Err(error) => return CommandResult::Error(error),
-                            _ => (),
+                        if let Err(error) = scope::pop(context.variables, context.state, &copy) {
+                            return CommandResult::Error(error);
                         }
                     }
 

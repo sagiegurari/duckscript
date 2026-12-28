@@ -64,13 +64,13 @@ impl Command for OnErrorCommand {
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
         let mut index = 0;
         for argument in context.arguments {
-            index = index + 1;
+            index += 1;
             context
                 .variables
                 .insert(index.to_string(), argument.clone());
         }
 
-        writeln!(context.env.out, "{}", "test").unwrap();
+        writeln!(context.env.out, "test").unwrap();
 
         CommandResult::Continue(None)
     }
@@ -324,15 +324,9 @@ pub(crate) fn validate_goto_line_result(result: &CommandResult, value: Option<St
 }
 
 pub(crate) fn validate_error_result(result: &CommandResult) -> bool {
-    match result {
-        CommandResult::Error(_) => true,
-        _ => false,
-    }
+    matches!(result, CommandResult::Error(_))
 }
 
 pub(crate) fn validate_crash_result(result: &CommandResult) -> bool {
-    match result {
-        CommandResult::Crash(_) => true,
-        _ => false,
-    }
+    matches!(result, CommandResult::Crash(_))
 }

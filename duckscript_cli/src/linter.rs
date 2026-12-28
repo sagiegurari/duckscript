@@ -26,14 +26,11 @@ fn lint_instructions(instructions: Vec<Instruction>) -> Result<(), ScriptError> 
             _ => Ok(()),
         };
 
-        match result {
-            Err(error) => {
-                return Err(ScriptError::Runtime(
-                    error,
-                    Some(instruction.meta_info.clone()),
-                ))
-            }
-            _ => (),
+        if let Err(error) = result {
+            return Err(ScriptError::Runtime(
+                error,
+                Some(instruction.meta_info.clone()),
+            ));
         }
     }
 

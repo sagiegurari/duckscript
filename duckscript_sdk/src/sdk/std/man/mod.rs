@@ -11,7 +11,7 @@ fn print_help(env: &mut Env, help_doc: String, name: &str) -> CommandResult {
         writeln!(env.out, "No documentation found for command: {}", name).unwrap();
         CommandResult::Continue(None)
     } else {
-        writeln!(env.out, "{}", &help_doc).unwrap();
+        writeln!(env.out, "{}", help_doc).unwrap();
         CommandResult::Continue(Some(help_doc))
     }
 }

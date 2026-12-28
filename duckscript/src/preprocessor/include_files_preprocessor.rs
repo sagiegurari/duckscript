@@ -42,11 +42,9 @@ pub(crate) fn run(
                 }
             };
 
-            match parser::parse_file(&file_path) {
-                Ok(mut additional_instructions) => {
-                    instructions.append(&mut additional_instructions)
-                }
-                Err(error) => return Err(error),
+            {
+                let mut additional_instructions = parser::parse_file(&file_path)?;
+                instructions.append(&mut additional_instructions)
             }
         }
     }

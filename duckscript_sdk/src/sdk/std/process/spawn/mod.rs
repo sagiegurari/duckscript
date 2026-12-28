@@ -38,26 +38,23 @@ impl Command for CommandImpl {
         let mut input = ExecInput::None;
         let mut command_start_index = 0;
 
-        let mut index = 0;
         let mut looking_for = LookingFor::Flag;
         for argument in &context.arguments {
-            index = index + 1;
-
             match looking_for {
                 LookingFor::Flag => match argument.as_str() {
                     "--silent" => {
                         print_output = false;
-                        command_start_index = command_start_index + 1;
+                        command_start_index += 1;
                     }
                     "--input" => {
                         looking_for = LookingFor::Input;
-                        command_start_index = command_start_index + 1;
+                        command_start_index += 1;
                     }
                     _ => break,
                 },
                 LookingFor::Input => {
                     input = ExecInput::Text(argument.to_string());
-                    command_start_index = command_start_index + 1;
+                    command_start_index += 1;
 
                     looking_for = LookingFor::Flag;
                 }

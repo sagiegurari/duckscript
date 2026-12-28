@@ -35,7 +35,7 @@ impl Command for CommandImpl {
                 Ok(value) => value,
                 Err(_) => {
                     return CommandResult::Error(
-                        format!("Non numeric value: {} provided.", &context.arguments[0])
+                        format!("Non numeric value: {} provided.", context.arguments[0])
                             .to_string(),
                     );
                 }
@@ -44,13 +44,13 @@ impl Command for CommandImpl {
                 Ok(value) => value,
                 Err(_) => {
                     return CommandResult::Error(
-                        format!("Non numeric value: {} provided.", &context.arguments[1])
+                        format!("Non numeric value: {} provided.", context.arguments[1])
                             .to_string(),
                     );
                 }
             };
 
-            let result = if left < right { true } else { false };
+            let result = left < right;
 
             CommandResult::Continue(Some(result.to_string()))
         }

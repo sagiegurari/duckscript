@@ -35,7 +35,7 @@ impl Command for CommandImpl {
             match Version::parse(&context.arguments[0]) {
                 Ok(version1) => match Version::parse(&context.arguments[1]) {
                     Ok(version2) => {
-                        let result = if version1 == version2 { true } else { false };
+                        let result = version1 == version2;
 
                         CommandResult::Continue(Some(result.to_string()))
                     }

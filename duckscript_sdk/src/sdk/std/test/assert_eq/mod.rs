@@ -39,7 +39,7 @@ impl Command for CommandImpl {
                 let error_message = if context.arguments.len() == 2 {
                     format!(
                         "Assert failed, value: {} does not match: {}",
-                        &context.arguments[0], &context.arguments[1]
+                        context.arguments[0], context.arguments[1]
                     )
                     .to_string()
                 } else {
