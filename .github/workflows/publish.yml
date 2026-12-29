@@ -44,11 +44,27 @@ jobs:
         targets: ${{ matrix.binary_target }}
     - name: Install cargo-make
       run: cargo install --debug cargo-make
+    - name: Pre-build OpenSSL for musl (no-secure-memory)
+      if: matrix.binary_target == 'x86_64-unknown-linux-musl'
+      run: |
+        curl --location https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz | tar xzf -
+        cd openssl-3.5.10
+        CC=musl-gcc ./Configure --prefix="$HOME/openssl-musl" no-shared no-dso no-secure-memory linux-x86_64 -fPIC
+        make -j"$(nproc)"
+        make install
+        cd ..
+        # Prevent setup-musl in installed cargo-make from rebuilding OpenSSL without no-secure-memory
+        cat >> Makefile.toml <<'EOF'
+        [tasks.setup-musl]
+        env.OPENSSL_DIR = "${HOME}/openssl-musl"
+        script = "echo Using prebuilt OpenSSL with no-secure-memory"
+        EOF
     - name: Build Binary
       env:
         CARGO_MAKE_OPENSSL_VERSION: ${{ matrix.binary_target == 'x86_64-unknown-linux-musl' && '3.5.10' || '' }}
         CARGO_MAKE_OPENSSL_DOWNLOAD_URL: ${{ matrix.binary_target == 'x86_64-unknown-linux-musl' && 'https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz' || '' }}
-      run: cargo make --no-workspace --env CARGO_MAKE_RELEASE_FLOW_TARGET=${{ matrix.binary_target }} --env CARGO_MAKE_OPENSSL_VERSION=3.5.10 --env CARGO_MAKE_OPENSSL_DOWNLOAD_URL=https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz --env CARGO_MAKE_OPENSSL_VERSION_NO_PATCH=3.5 --env CARGO_MAKE_OPENSSL_VERSION_PATCH=.10 zip-release-ci-flow
+        CARGO_MAKE_OPENSSL_CONFIGURE_ARGS: ${{ matrix.binary_target == 'x86_64-unknown-linux-musl' && 'no-secure-memory' || '' }}
+      run: cargo make --no-workspace --env CARGO_MAKE_RELEASE_FLOW_TARGET=${{ matrix.binary_target }} --env CARGO_MAKE_OPENSSL_VERSION=3.5.10 --env CARGO_MAKE_OPENSSL_DOWNLOAD_URL=https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz --env CARGO_MAKE_OPENSSL_VERSION_NO_PATCH=3.5 --env CARGO_MAKE_OPENSSL_VERSION_PATCH=.10 --env CARGO_MAKE_OPENSSL_CONFIGURE_ARGS=no-secure-memory zip-release-ci-flow
     - name: Upload Binaries
       uses: softprops/action-gh-release@v2
       with:
