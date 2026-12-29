@@ -26,7 +26,7 @@ jobs:
             binary_target: x86_64-unknown-linux-gnu
           - os: windows-latest
             binary_target: x86_64-pc-windows-msvc
-          - os: macos-latest
+          - os: macos-26-intel
             binary_target: x86_64-apple-darwin
           - os: macos-latest
             binary_target: aarch64-apple-darwin
@@ -45,6 +45,9 @@ jobs:
     - name: Install cargo-make
       run: cargo install --debug cargo-make
     - name: Build Binary
+      env:
+        CARGO_MAKE_OPENSSL_VERSION: ${{ matrix.binary_target == 'x86_64-unknown-linux-musl' && '3.5.10' || '' }}
+        CARGO_MAKE_OPENSSL_DOWNLOAD_URL: ${{ matrix.binary_target == 'x86_64-unknown-linux-musl' && 'https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz' || '' }}
       run: cargo make --no-workspace --env CARGO_MAKE_RELEASE_FLOW_TARGET=${{ matrix.binary_target }} zip-release-ci-flow
     - name: Upload Binaries
       uses: softprops/action-gh-release@v2
