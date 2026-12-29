@@ -17,6 +17,7 @@ fn run_no_args() {
 }
 
 #[test]
+#[ignore = "depends on external network service"]
 fn run_get() {
     test::run_script_and_validate(
         vec![create("")],
@@ -26,6 +27,7 @@ fn run_get() {
 }
 
 #[test]
+#[ignore = "depends on external network service"]
 fn run_get_to_file() {
     let file = "./target/_duckscript/http_client/page.html";
     let result = delete_ignore_error(file);
@@ -46,6 +48,7 @@ fn run_get_to_file() {
 
 #[cfg(target_os = "linux")]
 #[test]
+#[ignore = "depends on external network service"]
 fn run_post() {
     test::run_script_and_validate(
         vec![create(""), Box::new(SetCommand {})],

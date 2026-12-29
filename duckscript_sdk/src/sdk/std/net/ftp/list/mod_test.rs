@@ -13,6 +13,7 @@ fn run_no_args() {
 }
 
 #[test]
+#[ignore = "depends on external network service"]
 fn run_valid() {
     if !test::skip_unstable() {
         test::run_script_and_validate(
