@@ -24,3 +24,17 @@ out = bytes_to_string ${handle}
         CommandValidation::Match("out".to_string(), "hello world".to_string()),
     );
 }
+
+#[test]
+fn run_valid_string() {
+    test::run_script_and_validate(
+        vec![create("")],
+        "out = base64_decode --string aGVsbG8gd29ybGQ=",
+        CommandValidation::Match("out".to_string(), "hello world".to_string()),
+    );
+}
+
+#[test]
+fn run_string_no_value() {
+    test::run_script_and_error(vec![create("")], "out = base64_decode --string", "out");
+}

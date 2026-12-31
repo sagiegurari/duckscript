@@ -1,0 +1,22 @@
+fn test_regex_and_hex
+    output = regex_match "abc123" "\\d+"
+    assert_eq ${output} true
+    output = regex_replace "abc123" "\\d+" "X"
+    assert_eq ${output} abcX
+    output = slugify "Hello World!"
+    assert_eq ${output} hello-world
+    output = titlecase "hello world"
+    assert_eq ${output} "Hello World"
+    output = pad_start "7" 3 "0"
+    assert_eq ${output} 007
+    output = repeat "ab" 2
+    assert_eq ${output} abab
+    output = base64_encode "hi"
+    assert_eq ${output} aGk=
+    output = base64_decode --string ${output}
+    assert_eq ${output} hi
+    output = hex_encode "hi"
+    assert_eq ${output} 6869
+    output = hex_decode --string ${output}
+    assert_eq ${output} hi
+end

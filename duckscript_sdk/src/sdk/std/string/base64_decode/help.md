@@ -1,25 +1,29 @@
 ```sh
-text = base64_encode handle
+handle = base64_decode text
+text = base64_decode --string text
 ```
 
-Encodes using base64 the provided binary data and returns the encoded text value.<br>
-The binary data is provided as a handle.
+Decodes the provided base64 textual value.<br>
+By default a handle to the binary data is returned.<br>
+With the --string flag, the decoded UTF-8 string is returned directly.
 
 ### Parameters
 
-The handle to the binary data to encode.
+* Optional --string flag to return the decoded string instead of a handle.
+* The base64 textual value to decode.
 
 ### Return Value
 
-The encoded textual value.
+A handle to the binary data, or with --string the decoded string.
 
 ### Examples
 
 ```sh
-handle = string_to_bytes "hello world"
-text = base64_encode ${handle}
+text = base64_decode --string aGVsbG8gd29ybGQ=
+assert_eq ${text} "hello world"
 
+handle = base64_decode aGVsbG8gd29ybGQ=
+text = bytes_to_string ${handle}
 release ${handle}
-
 assert_eq ${text} "hello world"
 ```

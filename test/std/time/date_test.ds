@@ -1,0 +1,8 @@
+fn test_date_commands
+    output = date_format 0 "%Y-%m-%d"
+    assert_eq ${output} 1970-01-01
+    output = date_parse "1970-01-02" "%Y-%m-%d"
+    assert_eq ${output} 86400000
+    output = date_add 0 1 days
+    assert_eq ${output} 86400000
+end

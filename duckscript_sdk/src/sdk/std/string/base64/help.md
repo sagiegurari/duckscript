@@ -9,7 +9,7 @@ This command allows for a more similar cli command which wraps the base64_encode
 
 * Optional -e or -encode flags to set the mode to encode (default)
 * Optional -d or -decode flags to set the mode to decode
-* The value, in case of encoding this is the binary handle, in case of decoding this is the base64 textual value.
+* The value, in case of encoding this is the binary handle or a plain string, in case of decoding this is the base64 textual value.
 
 ### Return Value
 

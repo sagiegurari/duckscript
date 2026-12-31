@@ -1,5 +1,6 @@
 mod range;
 mod text;
+mod uuid;
 
 use crate::utils::pckg;
 use duckscript::types::command::Commands;
@@ -12,6 +13,7 @@ pub(crate) fn load(commands: &mut Commands, parent: &str) -> Result<(), ScriptEr
 
     commands.set(range::create(&package))?;
     commands.set(text::create(&package))?;
+    commands.set(uuid::create(&package))?;
 
     Ok(())
 }

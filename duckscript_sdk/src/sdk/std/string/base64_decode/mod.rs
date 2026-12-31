@@ -31,14 +31,29 @@ impl Command for CommandImpl {
     }
 
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
-        if context.arguments.is_empty() {
+        let (as_string, value_index) =
+            if context.arguments.first().map(String::as_str) == Some("--string") {
+                (true, 1)
+            } else {
+                (false, 0)
+            };
+
+        if context.arguments.len() <= value_index {
             CommandResult::Error("Value not provided.".to_string())
         } else {
-            match base64::engine::general_purpose::STANDARD.decode(&context.arguments[0]) {
+            match base64::engine::general_purpose::STANDARD.decode(&context.arguments[value_index])
+            {
                 Ok(binary) => {
-                    let key = put_handle(context.state, StateValue::ByteArray(binary));
+                    if as_string {
+                        match String::from_utf8(binary) {
+                            Ok(text) => CommandResult::Continue(Some(text)),
+                            Err(error) => CommandResult::Error(error.to_string()),
+                        }
+                    } else {
+                        let key = put_handle(context.state, StateValue::ByteArray(binary));
 
-                    CommandResult::Continue(Some(key))
+                        CommandResult::Continue(Some(key))
+                    }
                 }
                 Err(error) => CommandResult::Error(error.to_string()),
             }
