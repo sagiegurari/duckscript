@@ -14,14 +14,18 @@
 * [`std::collections::ArrayClear` (array_clear)](#std__collections__ArrayClear)
 * [`std::collections::ArrayConcat` (array_concat)](#std__collections__ArrayConcat)
 * [`std::collections::ArrayContains` (array_contains)](#std__collections__ArrayContains)
+* [`std::collections::ArrayFilter` (array_filter)](#std__collections__ArrayFilter)
 * [`std::collections::ArrayGet` (array_get)](#std__collections__ArrayGet)
 * [`std::collections::ArrayIsEmpty` (array_is_empty)](#std__collections__ArrayIsEmpty)
 * [`std::collections::ArrayJoin` (array_join)](#std__collections__ArrayJoin)
 * [`std::collections::ArrayLength` (array_length, arrlen, array_size)](#std__collections__ArrayLength)
+* [`std::collections::ArrayMap` (array_map)](#std__collections__ArrayMap)
 * [`std::collections::ArrayPop` (array_pop)](#std__collections__ArrayPop)
 * [`std::collections::ArrayPush` (array_push, array_add, array_put)](#std__collections__ArrayPush)
 * [`std::collections::ArrayRemove` (array_remove)](#std__collections__ArrayRemove)
+* [`std::collections::ArrayReverse` (array_reverse)](#std__collections__ArrayReverse)
 * [`std::collections::ArraySet` (array_set)](#std__collections__ArraySet)
+* [`std::collections::ArraySlice` (array_slice)](#std__collections__ArraySlice)
 * [`std::collections::ArraySort` (array_sort)](#std__collections__ArraySort)
 * [`std::collections::IsArray` (is_array)](#std__collections__IsArray)
 * [`std::collections::IsMap` (is_map)](#std__collections__IsMap)
@@ -34,6 +38,7 @@
 * [`std::collections::MapIsEmpty` (map_is_empty)](#std__collections__MapIsEmpty)
 * [`std::collections::MapKeys` (map_keys)](#std__collections__MapKeys)
 * [`std::collections::MapLoadProperties` (map_load_properties)](#std__collections__MapLoadProperties)
+* [`std::collections::MapMerge` (map_merge)](#std__collections__MapMerge)
 * [`std::collections::MapPut` (map_put, map_add)](#std__collections__MapPut)
 * [`std::collections::MapRemove` (map_remove)](#std__collections__MapRemove)
 * [`std::collections::MapSize` (map_size)](#std__collections__MapSize)
@@ -96,6 +101,9 @@
 * [`std::fs::GetFileSize` (get_file_size, filesize)](#std__fs__GetFileSize)
 * [`std::fs::GetLastModifiedTime` (get_last_modified_time)](#std__fs__GetLastModifiedTime)
 * [`std::fs::GetParentDirectory` (dirname)](#std__fs__GetParentDirectory)
+* [`std::fs::GetPathExtension` (path_extension)](#std__fs__GetPathExtension)
+* [`std::fs::GetPathStem` (path_stem)](#std__fs__GetPathStem)
+* [`std::fs::GetRelativePath` (relative_path)](#std__fs__GetRelativePath)
 * [`std::fs::GitIgnorePathArray` (gitignore_path_array)](#std__fs__GitIgnorePathArray)
 * [`std::fs::GlobArray` (glob_array, globarray)](#std__fs__GlobArray)
 * [`std::fs::IsDirectory` (is_directory, is_dir)](#std__fs__IsDirectory)
@@ -144,11 +152,15 @@
 * [`std::process::Watchdog` (watchdog)](#std__process__Watchdog)
 * [`std::random::Range` (random_range, rand_range)](#std__random__Range)
 * [`std::random::Text` (random_text, rand_text)](#std__random__Text)
+* [`std::random::Uuid` (uuid, random_uuid, rand_uuid)](#std__random__Uuid)
 * [`std::scope::Clear` (clear_scope)](#std__scope__Clear)
 * [`std::scope::PopStack` (scope_pop_stack)](#std__scope__PopStack)
 * [`std::scope::PushStack` (scope_push_stack)](#std__scope__PushStack)
+* [`std::semver::Bump` (semver_bump)](#std__semver__Bump)
+* [`std::semver::Compare` (semver_compare)](#std__semver__Compare)
 * [`std::semver::IsEqual` (semver_is_equal)](#std__semver__IsEqual)
 * [`std::semver::IsNewer` (semver_is_newer)](#std__semver__IsNewer)
+* [`std::semver::Matches` (semver_matches)](#std__semver__Matches)
 * [`std::semver::Parse` (semver_parse)](#std__semver__Parse)
 * [`std::string::Base64` (base64)](#std__string__Base64)
 * [`std::string::Base64Decode` (base64_decode)](#std__string__Base64Decode)
@@ -165,13 +177,22 @@
 * [`std::string::LastIndexOf` (last_indexof)](#std__string__LastIndexOf)
 * [`std::string::Length` (length, strlen)](#std__string__Length)
 * [`std::string::Lowercase` (lowercase)](#std__string__Lowercase)
+* [`std::string::PadEnd` (pad_end)](#std__string__PadEnd)
+* [`std::string::PadStart` (pad_start)](#std__string__PadStart)
 * [`std::string::Printf` (printf)](#std__string__Printf)
+* [`std::string::RegexCaptures` (regex_captures)](#std__string__RegexCaptures)
+* [`std::string::RegexMatch` (regex_match)](#std__string__RegexMatch)
+* [`std::string::RegexReplace` (regex_replace)](#std__string__RegexReplace)
+* [`std::string::Repeat` (repeat)](#std__string__Repeat)
 * [`std::string::Replace` (replace)](#std__string__Replace)
+* [`std::string::Slugify` (slugify)](#std__string__Slugify)
 * [`std::string::SnakeCase` (snakecase)](#std__string__SnakeCase)
 * [`std::string::Split` (split)](#std__string__Split)
+* [`std::string::SplitLimit` (split_limit)](#std__string__SplitLimit)
 * [`std::string::StartsWith` (starts_with)](#std__string__StartsWith)
 * [`std::string::StringToBytes` (string_to_bytes)](#std__string__StringToBytes)
 * [`std::string::SubString` (substring)](#std__string__SubString)
+* [`std::string::TitleCase` (titlecase)](#std__string__TitleCase)
 * [`std::string::Trim` (trim)](#std__string__Trim)
 * [`std::string::TrimEnd` (trim_end)](#std__string__TrimEnd)
 * [`std::string::TrimStart` (trim_start)](#std__string__TrimStart)
@@ -185,6 +206,9 @@
 * [`std::test::TestFile` (test_file)](#std__test__TestFile)
 * [`std::thread::Sleep` (sleep)](#std__thread__Sleep)
 * [`std::time::CurrentTimeMillies` (current_time)](#std__time__CurrentTimeMillies)
+* [`std::time::DateAdd` (date_add)](#std__time__DateAdd)
+* [`std::time::DateFormat` (date_format)](#std__time__DateFormat)
+* [`std::time::DateParse` (date_parse)](#std__time__DateParse)
 * [`std::var::GetAllVarNames` (get_all_var_names)](#std__var__GetAllVarNames)
 * [`std::var::GetByName` (get_by_name)](#std__var__GetByName)
 * [`std::var::IsDefined` (is_defined)](#std__var__IsDefined)
@@ -757,6 +781,43 @@ set ${scope::array_contains::index}
 ### Aliases:
 array_contains
 
+<a name="std__collections__ArrayFilter"></a>
+## `std::collections::ArrayFilter`
+```sh
+handle = array_filter handle --contains text
+handle = array_filter handle --equals text
+handle = array_filter handle --starts_with text
+handle = array_filter handle --ends_with text
+handle = array_filter handle --not_empty
+handle = array_filter handle --empty
+```
+
+Returns a handle to a new array holding only the elements of the provided
+array which match the given predicate. The original array is not modified.
+
+### Parameters
+
+* The array handle.
+* One predicate: --contains, --equals, --starts_with or --ends_with followed
+  by the text to match, or --not_empty / --empty to match on empty values.
+
+### Return Value
+
+A handle to the new filtered array.
+
+### Examples
+
+```sh
+handle = array apple banana apricot
+filtered = array_filter ${handle} --starts_with ap
+first_element = array_get ${filtered} 0
+assert_eq ${first_element} apple
+```
+
+
+### Aliases:
+array_filter
+
 <a name="std__collections__ArrayGet"></a>
 ## `std::collections::ArrayGet`
 ```sh
@@ -945,6 +1006,43 @@ echo Array length: ${len} released: ${released}
 ### Aliases:
 array_length, arrlen, array_size
 
+<a name="std__collections__ArrayMap"></a>
+## `std::collections::ArrayMap`
+```sh
+handle = array_map handle --uppercase
+handle = array_map handle --lowercase
+handle = array_map handle --trim
+handle = array_map handle --prefix text
+handle = array_map handle --suffix text
+```
+
+Returns a handle to a new array holding the elements of the provided array
+after applying the given transform to each element. The original array is
+not modified.
+
+### Parameters
+
+* The array handle.
+* One transform: --uppercase, --lowercase or --trim, or --prefix / --suffix
+  followed by the text to add to each element.
+
+### Return Value
+
+A handle to the new mapped array.
+
+### Examples
+
+```sh
+handle = array apple banana
+mapped = array_map ${handle} --uppercase
+first_element = array_get ${mapped} 0
+assert_eq ${first_element} APPLE
+```
+
+
+### Aliases:
+array_map
+
 <a name="std__collections__ArrayPop"></a>
 ## `std::collections::ArrayPop`
 ```sh
@@ -1040,6 +1138,35 @@ assert ${empty}
 ### Aliases:
 array_remove
 
+<a name="std__collections__ArrayReverse"></a>
+## `std::collections::ArrayReverse`
+```sh
+var = array_reverse handle
+```
+
+Reverses an existing array in place.
+
+### Parameters
+
+* The array handle.
+
+### Return Value
+
+True if the array was reversed.
+
+### Examples
+
+```sh
+handle = array 1 2 3
+array_reverse ${handle}
+first_element = array_get ${handle} 0
+assert_eq ${first_element} 3
+```
+
+
+### Aliases:
+array_reverse
+
 <a name="std__collections__ArraySet"></a>
 ## `std::collections::ArraySet`
 ```sh
@@ -1078,6 +1205,46 @@ assert_eq ${element} new
 
 ### Aliases:
 array_set
+
+<a name="std__collections__ArraySlice"></a>
+## `std::collections::ArraySlice`
+```sh
+handle = array_slice handle start [end]
+```
+
+Returns a handle to a new array holding the elements of the provided array
+from the start index (inclusive) to the end index (exclusive). If the end
+index is not provided, the slice goes to the end of the array. Negative
+indexes count from the end of the array (-1 is the last element). Indexes
+outside the array bounds are clamped, so an out of range slice may be empty.
+The original array is not modified.
+
+### Parameters
+
+* The array handle.
+* The start index (inclusive).
+* Optional end index (exclusive).
+
+### Return Value
+
+A handle to the new sliced array.
+
+### Examples
+
+```sh
+handle = array a b c d
+sliced = array_slice ${handle} 1 3
+first_element = array_get ${sliced} 0
+assert_eq ${first_element} b
+
+last_two = array_slice ${handle} -2
+first_element = array_get ${last_two} 0
+assert_eq ${first_element} c
+```
+
+
+### Aliases:
+array_slice
 
 <a name="std__collections__ArraySort"></a>
 ## `std::collections::ArraySort`
@@ -1533,6 +1700,46 @@ release ${handle}
 
 ### Aliases:
 map_load_properties
+
+<a name="std__collections__MapMerge"></a>
+## `std::collections::MapMerge`
+```sh
+var = map_merge target_handle source_handle [source_handle]*
+```
+
+Merges all source maps into the target map in place. When the same key
+exists in multiple maps, the value from the later source map wins. The
+source maps are not modified.
+
+### Parameters
+
+* The target map handle.
+* One or more source map handles.
+
+### Return Value
+
+True if the maps were merged.
+
+### Examples
+
+```sh
+target = map
+map_put ${target} key1 value1
+
+source = map
+map_put ${source} key1 overridden
+map_put ${source} key2 value2
+
+result = map_merge ${target} ${source}
+assert_eq ${result} true
+
+value = map_get ${target} key1
+assert_eq ${value} overridden
+```
+
+
+### Aliases:
+map_merge
 
 <a name="std__collections__MapPut"></a>
 ## `std::collections::MapPut`
@@ -3777,6 +3984,106 @@ directory = dirname ./dir/file.txt
 ### Aliases:
 dirname
 
+<a name="std__fs__GetPathExtension"></a>
+## `std::fs::GetPathExtension`
+```sh
+var = path_extension path
+```
+
+This command will return the extension of the last path element, without the leading dot.<br>
+If there is no extension, an empty string is returned.
+
+### Parameters
+
+The path to extract the extension from.
+
+### Return Value
+
+The extension without the leading dot, or an empty string if there is none.
+
+### Examples
+
+```sh
+extension = path_extension ./dir/file.txt
+assert_eq ${extension} txt
+
+extension = path_extension ./dir/archive.tar.gz
+assert_eq ${extension} gz
+```
+
+
+### Aliases:
+path_extension
+
+<a name="std__fs__GetPathStem"></a>
+## `std::fs::GetPathStem`
+```sh
+var = path_stem path
+```
+
+This command will return the stem of the last path element, which is the file name without its extension.<br>
+If there is no file name, for example for the root path, an empty string is returned.
+
+### Parameters
+
+The path to extract the stem from.
+
+### Return Value
+
+The file name without its extension, or an empty string if there is no file name.
+
+### Examples
+
+```sh
+stem = path_stem ./dir/file.txt
+assert_eq ${stem} file
+
+stem = path_stem ./dir/archive.tar.gz
+assert_eq ${stem} archive.tar
+```
+
+
+### Aliases:
+path_stem
+
+<a name="std__fs__GetRelativePath"></a>
+## `std::fs::GetRelativePath`
+```sh
+var = relative_path path base
+```
+
+This command will return the path relative to the provided base path.<br>
+The calculation is lexical only, the paths do not need to exist and the file system is not accessed.<br>
+`.` and `..` components are resolved lexically where possible, and the result uses `/` as the separator.<br>
+If both paths are equal, `.` is returned.<br>
+An error is returned if one path is absolute and the other is relative, or if the base path has more leading `..` components than the path, as the result cannot be determined lexically in those cases.
+
+### Parameters
+
+* The path to convert to a relative path.
+* The base path to calculate the relative path from.
+
+### Return Value
+
+The relative path, or `.` if both paths are equal.
+
+### Examples
+
+```sh
+result = relative_path /a/b/c/file.txt /a/b
+assert_eq ${result} c/file.txt
+
+result = relative_path /a/d/file.txt /a/b/c
+assert_eq ${result} ../../d/file.txt
+
+result = relative_path a/b a/b
+assert_eq ${result} .
+```
+
+
+### Aliases:
+relative_path
+
 <a name="std__fs__GitIgnorePathArray"></a>
 ## `std::fs::GitIgnorePathArray`
 ```sh
@@ -4838,18 +5145,21 @@ greater_than
 ## `std::math::HexDecode`
 ```sh
 num = hex_decode str
+text = hex_decode --string str
 ```
 
-Decode a hexadecimal string to the corresponding integer number.<br>
-No support for negative numbers.
+Decode a hexadecimal string.<br>
+By default it is decoded to the corresponding integer number, with no support for negative numbers.<br>
+With the --string flag, the hex bytes are decoded to a UTF-8 string.
 
 ### Parameters
 
-A hexadecimal string.
+* Optional --string flag to decode to a string instead of a number.
+* A hexadecimal string.
 
 ### Return Value
 
-The corresponding integer number.
+The corresponding integer number, or with --string the decoded string.
 
 ### Examples
 
@@ -4857,8 +5167,10 @@ The corresponding integer number.
 hex_num = set 0xff
 num = hex_decode ${hex_num}
 res = calc ${num} + 1
-
 assert_eq ${res} 256
+
+text = hex_decode --string 6869
+assert_eq ${text} hi
 ```
 
 
@@ -4869,14 +5181,19 @@ hex_decode
 ## `std::math::HexEncode`
 ```sh
 str = hex_encode num
+str = hex_encode "hi"
+str = hex_encode --string 123
 ```
 
-Converts an integer number to the corresponding hexadecimal string.<br>
-No support for negative numbers.
+Converts a value to the corresponding hexadecimal string.<br>
+An integer number is converted as before (for example 255 to 0xff), with no support for negative numbers.<br>
+A plain string is encoded as its UTF-8 bytes (for example "hi" to 6869), and a handle to binary data is encoded as its bytes.<br>
+Use --string to force string encoding for numeric looking values.
 
 ### Parameters
 
-An integer number.
+* Optional --string flag to force string encoding.
+* An integer number, a plain string value, or a handle to binary data.
 
 ### Return Value
 
@@ -4886,8 +5203,10 @@ The corresponding hexadecimal string.
 
 ```sh
 str = hex_encode 255
-
 assert_eq ${str} 0xff
+
+str = hex_encode "hi"
+assert_eq ${str} 6869
 ```
 
 
@@ -5551,6 +5870,34 @@ echo ${value}
 ### Aliases:
 random_text, rand_text
 
+<a name="std__random__Uuid"></a>
+## `std::random::Uuid`
+```sh
+output = uuid
+```
+
+Generates a random version 4 UUID, for example
+`550e8400-e29b-41d4-a716-446655440000`.
+
+### Parameters
+
+None.
+
+### Return Value
+
+The generated UUID value.
+
+### Examples
+
+```sh
+value = uuid
+echo ${value}
+```
+
+
+### Aliases:
+uuid, random_uuid, rand_uuid
+
 <a name="std__scope__Clear"></a>
 ## `std::scope::Clear`
 ```sh
@@ -5683,6 +6030,77 @@ echo ${defined}
 ### Aliases:
 scope_push_stack
 
+<a name="std__semver__Bump"></a>
+## `std::semver::Bump`
+```sh
+output = semver_bump version major|minor|patch
+```
+
+Returns a new semver value with the requested component incremented.<br>
+Bumping the major version resets the minor and patch versions to 0, and bumping the minor version resets the patch version to 0.<br>
+Any pre-release and build metadata is removed from the returned value.
+
+### Parameters
+
+* The semver value to bump
+* The component to bump: major, minor or patch
+
+### Return Value
+
+The bumped semver value.
+
+### Examples
+
+```sh
+version = semver_bump 1.2.3 major
+assert_eq ${version} 2.0.0
+
+version = semver_bump 1.2.3 minor
+assert_eq ${version} 1.3.0
+
+version = semver_bump 1.2.3-alpha+build patch
+assert_eq ${version} 1.2.4
+```
+
+
+### Aliases:
+semver_bump
+
+<a name="std__semver__Compare"></a>
+## `std::semver::Compare`
+```sh
+output = semver_compare value1 value2
+```
+
+Compares two semver values by precedence, ignoring any build metadata.
+
+### Parameters
+
+Two semver values to compare.
+
+### Return Value
+
+* `-1` if the first value is older than the second value
+* `0` if both values have equal precedence
+* `1` if the first value is newer than the second value
+
+### Examples
+
+```sh
+result = semver_compare 1.2.3 2.2.3
+assert_eq ${result} -1
+
+result = semver_compare 1.2.3 1.2.3
+assert_eq ${result} 0
+
+result = semver_compare 2.2.3 1.2.3
+assert_eq ${result} 1
+```
+
+
+### Aliases:
+semver_compare
+
 <a name="std__semver__IsEqual"></a>
 ## `std::semver::IsEqual`
 ```sh
@@ -5747,6 +6165,42 @@ assert_false ${newer}
 ### Aliases:
 semver_is_newer
 
+<a name="std__semver__Matches"></a>
+## `std::semver::Matches`
+```sh
+output = semver_matches version requirement
+```
+
+Returns true if the semver value matches the provided version requirement.<br>
+The requirement uses the standard semver requirement syntax, for example `^1.2.3`, `~1.2`, `>=1.2.3`, `=1.2.3` or `*`.<br>
+Multiple comparators can be combined with commas, and quoting is not required as all arguments after the version are joined into a single requirement.
+
+### Parameters
+
+* The semver value to check
+* The version requirement to match against
+
+### Return Value
+
+True if the semver value matches the requirement, else false.
+
+### Examples
+
+```sh
+result = semver_matches 1.2.3 ^1.2.0
+assert ${result}
+
+result = semver_matches 2.0.0 ^1.2.0
+assert_false ${result}
+
+result = semver_matches 1.5.0 >=1.2.0, <2.0.0
+assert ${result}
+```
+
+
+### Aliases:
+semver_matches
+
 <a name="std__semver__Parse"></a>
 ## `std::semver::Parse`
 ```sh
@@ -5796,7 +6250,7 @@ This command allows for a more similar cli command which wraps the base64_encode
 
 * Optional -e or -encode flags to set the mode to encode (default)
 * Optional -d or -decode flags to set the mode to decode
-* The value, in case of encoding this is the binary handle, in case of decoding this is the base64 textual value.
+* The value, in case of encoding this is the binary handle or a plain string, in case of decoding this is the base64 textual value.
 
 ### Return Value
 
@@ -5858,28 +6312,32 @@ base64
 <a name="std__string__Base64Decode"></a>
 ## `std::string::Base64Decode`
 ```sh
-text = base64_encode handle
+handle = base64_decode text
+text = base64_decode --string text
 ```
 
-Encodes using base64 the provided binary data and returns the encoded text value.<br>
-The binary data is provided as a handle.
+Decodes the provided base64 textual value.<br>
+By default a handle to the binary data is returned.<br>
+With the --string flag, the decoded UTF-8 string is returned directly.
 
 ### Parameters
 
-The handle to the binary data to encode.
+* Optional --string flag to return the decoded string instead of a handle.
+* The base64 textual value to decode.
 
 ### Return Value
 
-The encoded textual value.
+A handle to the binary data, or with --string the decoded string.
 
 ### Examples
 
 ```sh
-handle = string_to_bytes "hello world"
-text = base64_encode ${handle}
+text = base64_decode --string aGVsbG8gd29ybGQ=
+assert_eq ${text} "hello world"
 
+handle = base64_decode aGVsbG8gd29ybGQ=
+text = bytes_to_string ${handle}
 release ${handle}
-
 assert_eq ${text} "hello world"
 ```
 
@@ -5891,14 +6349,15 @@ base64_decode
 ## `std::string::Base64Encode`
 ```sh
 text = base64_encode handle
+text = base64_encode "hello world"
 ```
 
-Encodes using base64 the provided binary data and returns the encoded text value.<br>
-The binary data is provided as a handle.
+Encodes using base64 the provided value and returns the encoded text value.<br>
+The value can be a handle to binary data or a plain string (encoded as UTF-8).
 
 ### Parameters
 
-The handle to the binary data to encode.
+The handle to the binary data to encode, or a plain string value.
 
 ### Return Value
 
@@ -5907,12 +6366,13 @@ The encoded textual value.
 ### Examples
 
 ```sh
+text = base64_encode "hello world"
+assert_eq ${text} aGVsbG8gd29ybGQ=
+
 handle = string_to_bytes "hello world"
 text = base64_encode ${handle}
-
 release ${handle}
-
-assert_eq ${text} "hello world"
+assert_eq ${text} aGVsbG8gd29ybGQ=
 ```
 
 
@@ -6297,6 +6757,80 @@ assert_eq ${string} "hello world"
 ### Aliases:
 lowercase
 
+<a name="std__string__PadEnd"></a>
+## `std::string::PadEnd`
+```sh
+var = pad_end text length
+var = pad_end text length pad_char
+```
+
+Pads the end of the text with the pad character (a space by default) until
+it reaches the provided length. The length is counted in characters.
+If the text is already at least the provided length, it is returned unchanged.
+
+### Parameters
+
+* The text to pad
+* The target length (maximum 1000000)
+* Optional single pad character
+
+### Return Value
+
+The padded text. An error is returned for a non numeric or negative length,
+a length bigger than the maximum, or a pad value which is not a single
+character.
+
+### Examples
+
+```sh
+padded = pad_end 42 5 0
+assert_eq ${padded} "42000"
+
+padded = pad_end "hi" 4
+assert_eq ${padded} "hi  "
+```
+
+
+### Aliases:
+pad_end
+
+<a name="std__string__PadStart"></a>
+## `std::string::PadStart`
+```sh
+var = pad_start text length
+var = pad_start text length pad_char
+```
+
+Pads the start of the text with the pad character (a space by default) until
+it reaches the provided length. The length is counted in characters.
+If the text is already at least the provided length, it is returned unchanged.
+
+### Parameters
+
+* The text to pad
+* The target length (maximum 1000000)
+* Optional single pad character
+
+### Return Value
+
+The padded text. An error is returned for a non numeric or negative length,
+a length bigger than the maximum, or a pad value which is not a single
+character.
+
+### Examples
+
+```sh
+padded = pad_start 42 5 0
+assert_eq ${padded} "00042"
+
+padded = pad_start "hi" 4
+assert_eq ${padded} "  hi"
+```
+
+
+### Aliases:
+pad_start
+
 <a name="std__string__Printf"></a>
 ## `std::string::Printf`
 ```sh
@@ -6325,6 +6859,156 @@ assert_eq ${text} "name=duck age=5 score=9.3"
 
 ### Aliases:
 printf
+
+<a name="std__string__RegexCaptures"></a>
+## `std::string::RegexCaptures`
+```sh
+handle = regex_captures text pattern
+```
+
+Searches the text for the first match of the regular expression pattern and
+returns a handle to an array with the capture groups of that match.
+The first array value is the full match (group 0), followed by each capture
+group in order. A group that did not participate in the match (for example an
+unmatched optional group) is returned as an empty string.
+If the pattern does not match, an empty array is returned.
+
+Note that a backslash in a script must be escaped, for example write `\\d`
+in the script to pass `\d` in the pattern.
+
+### Parameters
+
+* The text to search in
+* The regular expression pattern
+
+### Return Value
+
+A handle to the capture groups array. An invalid pattern returns an error.
+
+### Examples
+
+```sh
+handle = regex_captures "2026-12-31" "(\\d+)-(\\d+)-(\\d+)"
+
+len = array_length ${handle}
+assert_eq ${len} 4
+
+value = array_pop ${handle}
+assert_eq ${value} 31
+
+release ${handle}
+```
+
+
+### Aliases:
+regex_captures
+
+<a name="std__string__RegexMatch"></a>
+## `std::string::RegexMatch`
+```sh
+var = regex_match text pattern
+```
+
+Returns true if the provided text matches the provided regular expression
+pattern (anywhere in the text, the pattern is not anchored automatically).
+
+Note that a backslash in a script must be escaped, for example write `\\d`
+in the script to pass `\d` in the pattern.
+
+### Parameters
+
+* The text to search in
+* The regular expression pattern
+
+### Return Value
+
+**true** if the text matches the pattern, **false** otherwise.
+An invalid pattern returns an error.
+
+### Examples
+
+```sh
+result = regex_match abc123 "\\d+"
+assert_eq ${result} true
+
+result = regex_match abc "\\d+"
+assert_eq ${result} false
+```
+
+
+### Aliases:
+regex_match
+
+<a name="std__string__RegexReplace"></a>
+## `std::string::RegexReplace`
+```sh
+var = regex_replace text pattern replacement
+```
+
+Returns new value of text after replacing all matches of the regular
+expression pattern with the replacement value.
+
+The replacement can reference capture groups with `$1`, `$2`, etc. or with
+`$name` for named groups, and `$$` inserts a literal `$`.
+Do not use the `${name}` form, as it is expanded as a variable by duckscript
+before the command runs.
+
+Note that a backslash in a script must be escaped, for example write `\\d`
+in the script to pass `\d` in the pattern.
+
+### Parameters
+
+* The full text
+* The regular expression pattern
+* The replacement text
+
+### Return Value
+
+The updated text. An invalid pattern returns an error.
+
+### Examples
+
+```sh
+updated = regex_replace "abc 123 def 456" "\\d+" "X"
+assert_eq ${updated} "abc X def X"
+
+updated = regex_replace "2026-12-31" "(\\d+)-(\\d+)-(\\d+)" "$3/$2/$1"
+assert_eq ${updated} "31/12/2026"
+```
+
+
+### Aliases:
+regex_replace
+
+<a name="std__string__Repeat"></a>
+## `std::string::Repeat`
+```sh
+var = repeat text count
+```
+
+Returns the text repeated the provided number of times.
+
+### Parameters
+
+* The text to repeat
+* The number of times to repeat it (maximum 100000, and the total repeated
+  text length must not be bigger than 1000000)
+
+### Return Value
+
+The repeated text. An error is returned for a non numeric or negative count,
+or a count or total length bigger than the maximum values.
+
+### Examples
+
+```sh
+repeated = repeat ab 3
+assert_eq ${repeated} "ababab"
+```
+
+
+### Aliases:
+repeat
 
 <a name="std__string__Replace"></a>
 ## `std::string::Replace`
@@ -6356,6 +7040,35 @@ assert_eq ${updated} "my large stuff value with lots of stuff"
 
 ### Aliases:
 replace
+
+<a name="std__string__Slugify"></a>
+## `std::string::Slugify`
+```sh
+var = slugify text
+```
+
+Converts the provided string into a slug: it is converted to lowercase, every
+sequence of non alphanumeric characters is replaced with a single `-`, and
+leading or trailing `-` characters are removed.
+
+### Parameters
+
+The string to convert.
+
+### Return Value
+
+The converted string.
+
+### Examples
+
+```sh
+string = slugify "Hello, World!"
+assert_eq ${string} "hello-world"
+```
+
+
+### Aliases:
+slugify
 
 <a name="std__string__SnakeCase"></a>
 ## `std::string::SnakeCase`
@@ -6430,6 +7143,48 @@ assert_eq ${len} 5
 
 ### Aliases:
 split
+
+<a name="std__string__SplitLimit"></a>
+## `std::string::SplitLimit`
+```sh
+handle = split_limit text delimiter limit
+```
+
+Splits the provided text based on the provided delimiter and returns a handle
+to the created array with the split values. At most `limit` values are
+returned; the last value contains the rest of the text unsplit.
+The limit must be at least 1.
+
+### Parameters
+
+* The text to split
+* The delimiter to split by (must not be empty)
+* The maximum number of values to return
+
+### Return Value
+
+A handle to the values array. An error is returned for an empty delimiter or
+a limit which is not a number of at least 1.
+
+### Examples
+
+```sh
+handle = split_limit "a,b,c,d" "," 2
+
+len = array_length ${handle}
+assert_eq ${len} 2
+
+value = array_pop ${handle}
+assert_eq ${value} "b,c,d"
+value = array_pop ${handle}
+assert_eq ${value} a
+
+release ${handle}
+```
+
+
+### Aliases:
+split_limit
 
 <a name="std__string__StartsWith"></a>
 ## `std::string::StartsWith`
@@ -6544,6 +7299,35 @@ echo ${string}
 
 ### Aliases:
 substring
+
+<a name="std__string__TitleCase"></a>
+## `std::string::TitleCase`
+```sh
+var = titlecase text
+```
+
+Converts the provided string into title case. Words are separated by
+whitespace; the first letter of each word is converted to uppercase and the
+remaining letters to lowercase. Non letter characters are kept as is.
+
+### Parameters
+
+The string to convert.
+
+### Return Value
+
+The converted string.
+
+### Examples
+
+```sh
+string = titlecase "hello WORLD"
+assert_eq ${string} "Hello World"
+```
+
+
+### Aliases:
+titlecase
 
 <a name="std__string__Trim"></a>
 ## `std::string::Trim`
@@ -6981,6 +7765,99 @@ echo ${result}
 
 ### Aliases:
 current_time
+
+<a name="std__time__DateAdd"></a>
+## `std::time::DateAdd`
+```sh
+var = date_add timestamp_ms amount unit
+```
+
+Adds the provided amount of time to the provided timestamp (milliseconds from January 1, 1970 UTC, as returned by current_time) and returns the new timestamp in milliseconds. The amount may be negative to subtract time.
+
+### Parameters
+
+* The timestamp in milliseconds (may be negative for dates before 1970)
+* The amount to add (may be negative)
+* The unit, one of: ms, seconds, minutes, hours, days, weeks
+
+### Return Value
+
+The new timestamp in milliseconds.
+
+### Examples
+
+```sh
+result = date_add 1700000000000 1 days
+assert_eq ${result} 1700086400000
+
+result = date_add 1700000000000 -2 hours
+assert_eq ${result} 1699992800000
+```
+
+
+### Aliases:
+date_add
+
+<a name="std__time__DateFormat"></a>
+## `std::time::DateFormat`
+```sh
+var = date_format timestamp_ms format
+```
+
+Formats the provided timestamp (milliseconds from January 1, 1970 UTC, as returned by current_time) as a string in UTC, using a chrono strftime style format (for example %Y-%m-%d %H:%M:%S).
+
+### Parameters
+
+* The timestamp in milliseconds (may be negative for dates before 1970)
+* The format string (quote it if it contains spaces)
+
+### Return Value
+
+The formatted date and time string in UTC.
+
+### Examples
+
+```sh
+result = date_format 1700000000000 "%Y-%m-%d %H:%M:%S"
+assert_eq ${result} "2023-11-14 22:13:20"
+```
+
+
+### Aliases:
+date_format
+
+<a name="std__time__DateParse"></a>
+## `std::time::DateParse`
+```sh
+var = date_parse text format
+```
+
+Parses the provided text using a chrono strftime style format (for example %Y-%m-%d %H:%M:%S) and returns the timestamp in milliseconds from January 1, 1970 UTC.
+
+The value is taken as UTC unless the format includes a timezone offset (for example %:z), in which case it is converted to UTC. If the format has no time part, midnight UTC at the start of that date is returned.
+
+### Parameters
+
+* The text to parse (quote it if it contains spaces)
+* The format string (quote it if it contains spaces)
+
+### Return Value
+
+The timestamp in milliseconds.
+
+### Examples
+
+```sh
+result = date_parse "2023-11-14 22:13:20" "%Y-%m-%d %H:%M:%S"
+assert_eq ${result} 1700000000000
+
+result = date_parse 2023-11-14 %Y-%m-%d
+assert_eq ${result} 1699920000000
+```
+
+
+### Aliases:
+date_parse
 
 <a name="std__var__GetAllVarNames"></a>
 ## `std::var::GetAllVarNames`
