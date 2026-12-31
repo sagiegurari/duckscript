@@ -3,9 +3,9 @@ fn test_regex_and_hex
     assert_eq ${output} true
     output = regex_replace "abc123" "\\d+" "X"
     assert_eq ${output} abcX
-    output = hex_encode "hi"
-    assert_eq ${output} 6869
-    output = hex_decode ${output}
+    output = base64_encode "hi"
+    assert_eq ${output} aGk=
+    output = base64_decode ${output}
     assert_eq ${output} hi
     output = slugify "Hello World!"
     assert_eq ${output} hello-world
