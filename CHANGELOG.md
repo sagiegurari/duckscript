@@ -3,7 +3,7 @@
 ### v0.14.0 (2026-12-31)
 
 * Enhancement: Add regex_match, regex_replace and regex_captures commands
-* Enhancement: hex_encode, hex_decode and base64 commands already existed
+* Enhancement: base64_encode accepts plain strings, base64_decode --string returns decoded string, hex_encode accepts plain strings/handles, hex_decode --string decodes to string (numeric behavior unchanged)
 * Enhancement: Add uuid command
 * Enhancement: Add array_reverse, array_slice, array_filter, array_map and map_merge commands (array_sort already existed)
 * Enhancement: Add pad_start, pad_end, repeat, titlecase, slugify and split_limit commands

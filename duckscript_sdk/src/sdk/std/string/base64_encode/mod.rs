@@ -32,24 +32,31 @@ impl Command for CommandImpl {
 
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
         if context.arguments.is_empty() {
-            CommandResult::Error("Array handle not provided.".to_string())
+            CommandResult::Error("Value not provided.".to_string())
         } else {
             let state = get_handles_sub_state(context.state);
 
             let key = &context.arguments[0];
 
-            match state.get(key) {
-                Some(state_value) => match state_value {
-                    StateValue::ByteArray(binary) => {
-                        let encoded = base64::engine::general_purpose::STANDARD.encode(binary);
+            if key.starts_with("handle:") {
+                match state.get(key) {
+                    Some(state_value) => match state_value {
+                        StateValue::ByteArray(binary) => {
+                            let encoded = base64::engine::general_purpose::STANDARD.encode(binary);
 
-                        CommandResult::Continue(Some(encoded))
-                    }
-                    _ => CommandResult::Error("Invalid handle provided.".to_string()),
-                },
-                None => CommandResult::Error(
-                    format!("Array for handle: {} not found.", key).to_string(),
-                ),
+                            CommandResult::Continue(Some(encoded))
+                        }
+                        _ => CommandResult::Error("Invalid handle provided.".to_string()),
+                    },
+                    None => CommandResult::Error(
+                        format!("Array for handle: {} not found.", key).to_string(),
+                    ),
+                }
+            } else {
+                // plain string value
+                let encoded = base64::engine::general_purpose::STANDARD.encode(key.as_bytes());
+
+                CommandResult::Continue(Some(encoded))
             }
         }
     }

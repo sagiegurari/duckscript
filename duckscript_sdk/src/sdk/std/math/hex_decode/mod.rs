@@ -28,10 +28,25 @@ impl Command for CommandImpl {
     }
 
     fn run(&self, context: CommandInvocationContext) -> CommandResult {
-        if context.arguments.is_empty() {
+        let (as_string, value_index) =
+            if context.arguments.first().map(String::as_str) == Some("--string") {
+                (true, 1)
+            } else {
+                (false, 0)
+            };
+
+        if context.arguments.len() <= value_index {
             CommandResult::Error("Value not provided.".to_string())
+        } else if as_string {
+            match from_hex(&context.arguments[value_index]) {
+                Ok(binary) => match String::from_utf8(binary) {
+                    Ok(text) => CommandResult::Continue(Some(text)),
+                    Err(error) => CommandResult::Error(error.to_string()),
+                },
+                Err(error) => CommandResult::Error(error),
+            }
         } else {
-            match u64::from_str_radix(context.arguments[0].trim_start_matches("0x"), 16) {
+            match u64::from_str_radix(context.arguments[value_index].trim_start_matches("0x"), 16) {
                 Ok(num) => CommandResult::Continue(Some(num.to_string())),
                 Err(error) => CommandResult::Error(error.to_string()),
             }
@@ -43,4 +58,19 @@ pub(crate) fn create(package: &str) -> Box<dyn Command> {
     Box::new(CommandImpl {
         package: package.to_string(),
     })
+}
+
+fn from_hex(text: &str) -> Result<Vec<u8>, String> {
+    let text = text.trim_start_matches("0x");
+
+    if !text.len().is_multiple_of(2) {
+        return Err("Hex string must have an even number of characters.".to_string());
+    }
+
+    (0..text.len())
+        .step_by(2)
+        .map(|index| {
+            u8::from_str_radix(&text[index..index + 2], 16).map_err(|error| error.to_string())
+        })
+        .collect()
 }

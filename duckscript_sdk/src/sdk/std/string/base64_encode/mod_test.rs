@@ -24,3 +24,12 @@ out = base64_encode ${handle}
         CommandValidation::Match("out".to_string(), "aGVsbG8gd29ybGQ=".to_string()),
     );
 }
+
+#[test]
+fn run_valid_string() {
+    test::run_script_and_validate(
+        vec![create("")],
+        r#"out = base64_encode "hello world""#,
+        CommandValidation::Match("out".to_string(), "aGVsbG8gd29ybGQ=".to_string()),
+    );
+}

@@ -11,4 +11,12 @@ fn test_regex_and_hex
     assert_eq ${output} 007
     output = repeat "ab" 2
     assert_eq ${output} abab
+    output = base64_encode "hi"
+    assert_eq ${output} aGk=
+    output = base64_decode --string ${output}
+    assert_eq ${output} hi
+    output = hex_encode "hi"
+    assert_eq ${output} 6869
+    output = hex_decode --string ${output}
+    assert_eq ${output} hi
 end
