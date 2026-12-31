@@ -1,0 +1,8 @@
+fn test_path_new_commands
+    output = path_extension "a/b.txt"
+    assert_eq ${output} txt
+    output = path_stem "a/b.txt"
+    assert_eq ${output} b
+    output = relative_path "/a/b/c" "/a"
+    assert_eq ${output} b/c
+end

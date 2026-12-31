@@ -1,5 +1,16 @@
 ## CHANGELOG
 
+### v0.14.0 (2026-12-31)
+
+* Enhancement: Add regex_match, regex_replace and regex_captures commands
+* Enhancement: hex_encode, hex_decode and base64 commands already existed
+* Enhancement: Add uuid command
+* Enhancement: Add array_reverse, array_slice, array_filter, array_map and map_merge commands (array_sort already existed)
+* Enhancement: Add pad_start, pad_end, repeat, titlecase, slugify and split_limit commands
+* Enhancement: Add relative_path, path_extension and path_stem commands (canonicalize already existed)
+* Enhancement: Add semver_bump, semver_compare and semver_matches commands
+* Enhancement: Add date_format, date_parse and date_add commands
+
 ### v0.13.1 (2026-12-28)
 
 * Bug Fix: glob_array * no longer matches across path separators (regression from #281)

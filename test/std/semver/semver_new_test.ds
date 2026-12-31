@@ -1,0 +1,8 @@
+fn test_semver_new_commands
+    output = semver_bump 1.2.3 minor
+    assert_eq ${output} 1.3.0
+    output = semver_compare 1.2.3 1.2.4
+    assert_eq ${output} -1
+    output = semver_matches 1.5.0 "^1.2.0"
+    assert_eq ${output} true
+end
