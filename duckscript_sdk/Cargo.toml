@@ -28,6 +28,7 @@ attohttpc = { version = "^0.32", default-features = false, features = [
 ] }
 base64 = "^0.23"
 cfg-if = "^1"
+chrono = { version = "^0.4", default-features = false, features = ["alloc"] }
 colored = "^3"
 duckscript = { version = "^0.10.3", path = "../duckscript" }
 evalexpr = "^14"
@@ -40,6 +41,7 @@ ignore = "^0.4"
 java-properties = "^2"
 num_cpus = "^1"
 rand = "^0.10"
+regex = "^1"
 semver = "^1"
 serde_json = "^1"
 sha2 = "^0.11"
